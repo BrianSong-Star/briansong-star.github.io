@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="IRON FIST — 아이언 피스트 2D 대전 격투">
+<title>IRON FIST — 아이언 피스트</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud">
+    <div class="hud-side p1">
+      <div class="pcol">
+        <div class="portrait"><img id="p1Portrait" src="assets/portraits/jin.jpg" alt=""></div>
+        <div class="pips" id="p1Pips"><i></i><i></i></div>
+      </div>
+      <div class="bars">
+        <div class="name-row"><span class="fname" id="p1Name">진</span><span class="combo" id="p1Combo"></span></div>
+        <div class="hpbar"><div class="hp-trail" id="p1Trail"></div><div class="hp-fill" id="p1Hp"></div></div>
+        <div class="superbar"><div class="super-fill" id="p1Super"></div></div>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="timer" id="timer">99</div>
+      <div class="round-tag" id="roundTag">ROUND 1</div>
+    </div>
+    <div class="hud-side p2">
+      <div class="pcol">
+        <div class="portrait"><img id="p2Portrait" src="assets/portraits/kai.jpg" alt=""></div>
+        <div class="pips" id="p2Pips"><i></i><i></i></div>
+      </div>
+      <div class="bars">
+        <div class="name-row"><span class="combo" id="p2Combo"></span><span class="fname" id="p2Name">카이</span></div>
+        <div class="hpbar"><div class="hp-trail" id="p2Trail"></div><div class="hp-fill" id="p2Hp"></div></div>
+        <div class="superbar"><div class="super-fill" id="p2Super"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Announcements ============ -->
+  <div id="announce" class="announce" aria-live="polite"></div>
+
+  <!-- ============ Touch controls ============ -->
+  <div id="touch" class="touch">
+    <div id="dpad" class="dpad" aria-label="D-Pad">
+      <div class="dp-cell dp-up"></div>
+      <div class="dp-cell dp-left"></div>
+      <div class="dp-core"></div>
+      <div class="dp-cell dp-right"></div>
+      <div class="dp-cell dp-down"></div>
+      <span class="dp-arrow a-up">▲</span>
+      <span class="dp-arrow a-left">◀</span>
+      <span class="dp-arrow a-right">▶</span>
+      <span class="dp-arrow a-down">▼</span>
+    </div>
+    <div id="actions" class="actions">
+      <button class="abtn a-special" data-btn="special" type="button"><span class="lbl">필살</span></button>
+      <button class="abtn a-light" data-btn="light" type="button"><span class="lbl">약</span></button>
+      <button class="abtn a-heavy" data-btn="heavy" type="button"><span class="lbl">강</span></button>
+      <button class="abtn a-guard" data-btn="guard" type="button"><span class="lbl">가드</span></button>
+    </div>
+  </div>
+
+  <!-- ============ Rotate hint (portrait) ============ -->
+  <div id="rotateHint" class="rotate-hint hidden">
+    <span class="rh-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="1.8"/><path d="M3 10l2-2 2 2M3 14l2 2 2-2"/></svg></span><span class="rh-text" data-i18n="rotateHint">가로로 돌리면 더 쾌적해요</span>
+    <button id="rotateClose" class="rh-close" type="button" data-i18n="close">닫기</button>
+  </div>
+
+  <!-- ============ Title screen ============ -->
+  <div id="title" class="screen">
+    <div class="title-inner">
+      <header class="title-head">
+        <div class="logo">
+          <div class="logo-main">IRON<span>FIST</span></div>
+          <div class="logo-sub" data-i18n="subtitle">아이언 피스트 · 2D 대전 격투</div>
+        </div>
+        <div class="head-tools">
+          <button id="langBtn" class="chip" type="button">한 / EN</button>
+          <button id="muteBtn" class="chip icon" type="button" aria-label="mute"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M3 9v6h4l5 4.5V4.5L7 9H3z"/><g class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></g><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" display="none"/></svg></button>
+        </div>
+      </header>
+
+      <main class="title-main">
+        <section class="fighters" id="fighters">
+          <button class="fcard jin selected" data-fighter="jin" type="button">
+            <img class="fcard-img" src="assets/portraits/jin.jpg" alt="진">
+            <span class="fcard-shade"></span>
+            <span class="fcard-info">
+              <span class="fname"><b data-i18n="jinName">진</b><em>JIN</em></span>
+              <span class="ftag" data-i18n="jinTag">태권도 · 스트라이커</span>
+              <span class="fstats"><span class="st"><b data-i18n="spd">스피드</b><i style="--v:92%"></i></span><span class="st"><b data-i18n="pwr">파워</b><i style="--v:80%"></i></span></span>
+            </span>
+            <span class="pickbadge" data-i18n="pickP1">P1 선택</span>
+          </button>
+          <div class="vs">VS</div>
+          <button class="fcard kai" data-fighter="kai" type="button">
+            <img class="fcard-img" src="assets/portraits/kai.jpg" alt="카이">
+            <span class="fcard-shade"></span>
+            <span class="fcard-info">
+              <span class="fname"><b data-i18n="kaiName">카이</b><em>KAI</em></span>
+              <span class="ftag" data-i18n="kaiTag">무에타이 · 파워</span>
+              <span class="fstats"><span class="st"><b data-i18n="spd">스피드</b><i style="--v:80%"></i></span><span class="st"><b data-i18n="pwr">파워</b><i style="--v:94%"></i></span></span>
+            </span>
+            <span class="pickbadge" data-i18n="pickP1">P1 선택</span>
+          </button>
+        </section>
+
+        <section class="setup">
+          <div class="opt-row">
+            <span class="opt-label" data-i18n="mode">모드</span>
+            <div class="seg" id="modeSeg">
+              <button data-mode="1p" class="on" type="button">1P VS AI</button>
+              <button data-mode="2p" type="button">2P 대전</button>
+            </div>
+          </div>
+          <div class="opt-row" id="diffRow">
+            <span class="opt-label" data-i18n="diff">난이도</span>
+            <div class="seg" id="diffSeg">
+              <button data-diff="easy" type="button" data-i18n="easy">쉬움</button>
+              <button data-diff="normal" class="on" type="button" data-i18n="normal">보통</button>
+              <button data-diff="hard" type="button" data-i18n="hard">어려움</button>
+            </div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label" data-i18n="stage">스테이지</span>
+            <div class="seg" id="stageSeg">
+              <button data-stage="alley" class="on" type="button" data-i18n="alley">네온 골목</button>
+              <button data-stage="rooftop" type="button" data-i18n="rooftop">옥상 노을</button>
+            </div>
+          </div>
+          <button id="startBtn" class="start-btn" type="button" disabled>
+            <span class="start-main">FIGHT START</span>
+            <span class="start-sub" data-i18n="startSub">시작</span>
+          </button>
+        </section>
+      </main>
+
+      <footer class="title-foot">
+        <div class="hint-keys" data-i18n="keysHint">1P: WASD + F 약 · G 강 · H 가드 · J 필살   |   2P: 방향키 + U I O P (또는 1 2 3 0)</div>
+        <div class="hint-touch" id="touchHint2p" data-i18n="touchHint2p">2P 대전은 키보드로 플레이해요 (터치 조작은 P1 전용)</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============ Result overlay ============ -->
+  <div id="result" class="overlay hidden">
+    <div class="result-card">
+      <div id="resBanner" class="res-banner win">YOU WIN</div>
+      <div id="resSub" class="res-sub">2 - 0</div>
+      <div class="res-btns">
+        <button id="rematchBtn" class="btn-primary" type="button" data-i18n="rematch">재대결</button>
+        <button id="toTitleBtn" class="btn-ghost" type="button" data-i18n="changeChar">캐릭터 선택</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Loading ============ -->
+  <div id="loading" class="loading"><div class="load-title">IRON FIST</div><div class="load-bar"><i id="loadBar"></i></div><div class="load-text" data-i18n="loading">불러오는 중</div></div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input-adapter.js"></script>
+<script src="js/fighter.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
