@@ -1,0 +1,54 @@
+{
+ "pxPerUnit": 3.3043478260869565,
+ "idleWorldH": 230.0,
+ "poses": {
+  "idle": {
+   "w": 522,
+   "h": 763,
+   "anchorX": 272.39,
+   "file": "assets/sprites/jin_idle.png"
+  },
+  "walk": {
+   "w": 506,
+   "h": 762,
+   "anchorX": 281.32,
+   "file": "assets/sprites/jin_walk.png"
+  },
+  "light": {
+   "w": 569,
+   "h": 763,
+   "anchorX": 281.65,
+   "file": "assets/sprites/jin_light.png"
+  },
+  "heavy": {
+   "w": 619,
+   "h": 699,
+   "anchorX": 270.63,
+   "file": "assets/sprites/jin_heavy.png"
+  },
+  "guard": {
+   "w": 517,
+   "h": 763,
+   "anchorX": 258.71,
+   "file": "assets/sprites/jin_guard.png"
+  },
+  "hit": {
+   "w": 555,
+   "h": 758,
+   "anchorX": 244.6,
+   "file": "assets/sprites/jin_hit.png"
+  },
+  "special": {
+   "w": 623,
+   "h": 724,
+   "anchorX": 379.86,
+   "file": "assets/sprites/jin_special.png"
+  },
+  "ko": {
+   "w": 605,
+   "h": 279,
+   "anchorX": 250.37,
+   "file": "assets/sprites/jin_ko.png"
+  }
+ }
+}
