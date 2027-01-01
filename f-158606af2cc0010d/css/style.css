@@ -1,6 +1,13 @@
 /* IRON FIST — style.css (mobile-first arcade UI, iPhone landscape 844×390 + desktop 1440×810) */
 :root {
-  --u: min(1vh, 1vw);
+  /* Visible viewport box, written in px by UI.applyViewportMetrics() from window.visualViewport
+     (falls back to dvh/vh before JS runs). iOS Chrome/Safari landscape toolbars and leftover pinch
+     zoom shrink the VISIBLE box below the layout viewport — every size below derives from --app-w/h. */
+  --app-w: 100vw;
+  --app-h: 100vh;
+  --app-x: 0px;
+  --app-y: 0px;
+  --u: calc(min(var(--app-w), var(--app-h)) / 100);
   --gold: #ffd45a;
   --gold2: #ffb02e;
   --orange: #ff5a1f;
@@ -8,19 +15,25 @@
   --cyan: #4fd0ff;
   --ink: #05060c;
 }
+@supports (height: 100dvh) {
+  :root { --app-h: 100dvh; }
+}
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html, body {
-  margin: 0; padding: 0; height: 100%; width: 100%;
+  margin: 0; padding: 0; height: 100%; width: 100%; max-width: 100%; max-height: 100%;
   background: #05060c; color: #fff; overflow: hidden;
   font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, system-ui, sans-serif;
   -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none;
+  -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   touch-action: none; overscroll-behavior: none;
   position: fixed; inset: 0;
 }
 button { font-family: inherit; }
-#app { position: absolute; inset: 0; overflow: hidden; }
-canvas#game { position: absolute; inset: 0; display: block; touch-action: none; }
+#app {
+  position: absolute; left: var(--app-x); top: var(--app-y); width: var(--app-w); height: var(--app-h);
+  overflow: hidden; contain: layout style;
+}
+canvas#game { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .hidden { display: none !important; }
 
 /* ================= HUD ================= */
@@ -170,7 +183,8 @@ body.in-match.touch-on .touch { display: block; }
 #title { background: linear-gradient(90deg, rgba(4,6,14,.95) 0%, rgba(4,6,14,.8) 36%, rgba(4,6,14,.46) 68%, rgba(4,6,14,.6) 100%); }
 .title-inner {
   display: flex; flex-direction: column; width: 100%; height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 5px) calc(env(safe-area-inset-right, 0px) + 14px) calc(env(safe-area-inset-bottom, 0px) + 5px) calc(env(safe-area-inset-left, 0px) + 16px);
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 14px) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(env(safe-area-inset-left, 0px) + 16px);
+  transform-origin: 50% 50%;
 }
 .title-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
 .logo-main {
@@ -184,8 +198,8 @@ body.in-match.touch-on .touch { display: block; }
 .chip { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.36); color: #fff; border-radius: 16px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
 .chip.icon { font-size: 15px; padding: 4px 10px; min-width: 40px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; }
 .chip.icon.off { color: #ff8a7a; border-color: rgba(255,120,110,.65); }
-.title-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.6vw, 30px); padding: 4px 0; }
-.fighters { display: flex; align-items: center; gap: clamp(4px, 1.4vw, 12px); }
+.title-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: clamp(10px, calc(var(--u) * 6.7), 30px); padding: 4px 0; }
+.fighters { display: flex; align-items: center; gap: clamp(4px, calc(var(--u) * 3.6), 12px); }
 .fcard {
   position: relative; width: clamp(104px, calc(var(--u) * 21), 190px); height: clamp(136px, calc(var(--u) * 45), 236px);
   border-radius: 14px; overflow: hidden; border: 2.5px solid rgba(255,255,255,.26); background: #101322; padding: 0; cursor: pointer;
@@ -210,7 +224,7 @@ body.in-match.touch-on .touch { display: block; }
 .pickbadge { position: absolute; top: 6px; left: 6px; background: linear-gradient(180deg, #ffe27a, #ff9d2e); color: #2a1300; font-weight: 900; font-size: clamp(8px, calc(var(--u) * 2), 11px); padding: 2px 7px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.4); display: none; }
 .fcard.selected .pickbadge { display: block; }
 .vs { font-family: "Arial Black", Impact, sans-serif; font-style: italic; font-weight: 900; font-size: clamp(18px, calc(var(--u) * 5.8), 40px); color: #ffcf4d; text-shadow: 0 0 14px rgba(255,90,20,.9), 2px 2px 0 #5a1500; }
-.setup { display: flex; flex-direction: column; gap: clamp(4px, calc(var(--u) * 1.4), 10px); width: clamp(226px, 34vw, 340px); background: rgba(6,8,18,.52); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: clamp(5px, calc(var(--u) * 1.8), 14px) clamp(6px, calc(var(--u) * 2.2), 16px); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.setup { display: flex; flex-direction: column; gap: clamp(4px, calc(var(--u) * 1.4), 10px); width: clamp(206px, calc(var(--u) * 78), 340px); background: rgba(6,8,18,.52); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: clamp(5px, calc(var(--u) * 1.8), 14px) clamp(6px, calc(var(--u) * 2.2), 16px); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .opt-row { display: flex; align-items: center; gap: 6px; min-height: clamp(26px, calc(var(--u) * 7), 38px); }
 .opt-label { width: 50px; flex: none; font-size: clamp(9px, calc(var(--u) * 2.4), 12px); font-weight: 800; color: var(--gold); letter-spacing: 1px; text-shadow: 0 1px 2px #000; }
 .seg { display: flex; flex: 1; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
@@ -236,7 +250,7 @@ body.touch-on.mode-2p .hint-touch { display: block; }
 
 /* ================= Result overlay ================= */
 .overlay { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,4,10,.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-.result-card { text-align: center; padding: 18px 26px 20px; border-radius: 16px; background: linear-gradient(180deg, rgba(24,18,38,.95), rgba(10,10,22,.96)); border: 1.5px solid rgba(255,207,77,.6); box-shadow: 0 10px 40px rgba(0,0,0,.7), 0 0 30px rgba(255,120,20,.25); min-width: min(78vw, 380px); animation: cardIn .28s cubic-bezier(.2,.9,.3,1.2); }
+.result-card { text-align: center; padding: 18px 26px 20px; border-radius: 16px; background: linear-gradient(180deg, rgba(24,18,38,.95), rgba(10,10,22,.96)); border: 1.5px solid rgba(255,207,77,.6); box-shadow: 0 10px 40px rgba(0,0,0,.7), 0 0 30px rgba(255,120,20,.25); min-width: min(calc(var(--app-w) * 0.78), 380px); animation: cardIn .28s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes cardIn { from { opacity: 0; transform: scale(.82) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 .res-banner { font-family: "Arial Black", Impact, "Apple SD Gothic Neo", sans-serif; font-style: italic; font-weight: 900; font-size: clamp(30px, calc(var(--u) * 11), 64px); letter-spacing: 1px; line-height: 1.05; color: #ffe27a; text-shadow: 0 0 22px #ff8a00, 3px 3px 0 #5a1500; }
 .res-banner.lose { color: #b8c4e0; text-shadow: 0 0 18px #3058a0, 3px 3px 0 #101a3a; }
@@ -251,7 +265,7 @@ body.touch-on.mode-2p .hint-touch { display: block; }
 .loading { position: absolute; inset: 0; z-index: 70; background: #05060c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: opacity .35s; }
 .loading.done { opacity: 0; pointer-events: none; }
 .load-title { font-family: "Arial Black", Impact, sans-serif; font-style: italic; font-weight: 900; font-size: clamp(30px, calc(var(--u) * 10), 64px); color: #fff; text-shadow: 0 0 20px rgba(255,110,20,.9), 3px 3px 0 #b3280a; letter-spacing: 1px; }
-.load-bar { width: min(52vw, 260px); height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.load-bar { width: min(calc(var(--app-w) * 0.52), 260px); height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
 .load-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ff5a1f, #ffe45c); transition: width .15s; }
 .load-text { font-size: 12px; color: rgba(255,255,255,.7); letter-spacing: 2px; font-weight: 700; }
 
@@ -261,12 +275,38 @@ body.touch-on.mode-2p .hint-touch { display: block; }
   #title { background: linear-gradient(180deg, rgba(4,6,14,.9) 0%, rgba(4,6,14,.72) 40%, rgba(4,6,14,.9) 100%); }
   .title-inner { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .title-main { flex-direction: column; gap: 10px; padding: 8px 0 6px; justify-content: flex-start; }
-  .fcard { width: clamp(118px, 31vw, 170px); height: clamp(150px, 21vh, 230px); }
-  .setup { width: min(92vw, 380px); }
-  .vs { font-size: clamp(18px, 5.4vh, 34px); }
+  .fcard { width: clamp(118px, calc(var(--app-w) * 0.31), 170px); height: clamp(150px, calc(var(--app-h) * 0.21), 230px); }
+  .setup { width: min(calc(var(--app-w) * 0.92), 380px); }
+  .vs { font-size: clamp(18px, calc(var(--app-h) * 0.054), 34px); }
   .title-foot { font-size: 10px; padding-bottom: 2px; }
 }
 @media (orientation: landscape) and (max-height: 430px) {
-  .title-inner { padding-top: calc(env(safe-area-inset-top, 0px) + 3px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 3px); }
+  .title-inner { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
   .logo-sub { letter-spacing: 1.5px; }
+}
+/* Short iPhone Chrome/Safari landscape (visible box ~640×280 – 760×340): tighter rhythm so every
+   control keeps a comfortable margin inside the visible box, even behind iOS toolbars. */
+@media (orientation: landscape) and (max-height: 345px) {
+  .title-inner { padding-left: calc(env(safe-area-inset-left, 0px) + 14px); padding-right: calc(env(safe-area-inset-right, 0px) + 12px); }
+  .logo-main { font-size: clamp(22px, calc(var(--u) * 8.6), 56px); }
+  .logo-sub { font-size: clamp(8px, calc(var(--u) * 2.1), 14px); margin-top: 1px; }
+  .chip { padding: 5px 10px; font-size: 11px; }
+  .chip.icon { min-height: 30px; padding: 3px 8px; }
+  .title-main { gap: clamp(8px, calc(var(--u) * 6), 30px); padding: 2px 0; }
+  .fighters { gap: clamp(4px, calc(var(--u) * 3.4), 12px); }
+  .fcard { width: clamp(88px, calc(var(--u) * 21), 190px); height: clamp(112px, calc(var(--u) * 45), 236px); border-radius: 12px; }
+  .fcard .fname { font-size: clamp(13px, calc(var(--u) * 4.4), 26px); }
+  .fcard-info { padding: 4px 7px 5px; }
+  .ftag { font-size: clamp(7px, calc(var(--u) * 2), 12px); }
+  .st { font-size: clamp(6px, calc(var(--u) * 1.7), 10px); }
+  .pickbadge { font-size: clamp(7px, calc(var(--u) * 1.9), 11px); padding: 2px 6px; }
+  .vs { font-size: clamp(16px, calc(var(--u) * 5.8), 40px); }
+  .setup { gap: clamp(3px, calc(var(--u) * 1.2), 10px); padding: clamp(4px, calc(var(--u) * 1.5), 14px) clamp(6px, calc(var(--u) * 2), 16px); border-radius: 12px; }
+  .opt-row { min-height: clamp(24px, calc(var(--u) * 6.4), 38px); }
+  .opt-label { width: 44px; font-size: clamp(8px, calc(var(--u) * 2.3), 12px); letter-spacing: .5px; }
+  .seg button { padding: clamp(3px, calc(var(--u) * 1.15), 8px) 4px; font-size: clamp(9px, calc(var(--u) * 2.7), 14px); }
+  .start-btn { height: clamp(42px, calc(var(--u) * 11), 64px); }
+  .start-btn .start-main { font-size: clamp(15px, calc(var(--u) * 5), 30px); }
+  .start-btn .start-sub { font-size: clamp(8px, calc(var(--u) * 2.1), 13px); }
+  .title-foot { font-size: clamp(7px, calc(var(--u) * 1.9), 11px); line-height: 1.15; min-height: 10px; }
 }
