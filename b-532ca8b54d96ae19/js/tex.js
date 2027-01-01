@@ -292,17 +292,32 @@
       x.beginPath(); x.arc(128, 250, 170, -2.2, -0.95); x.stroke();
       return c;
     },
+    // v3.1: darker, irregular dried-blood splatter on a 512 canvas (no round cartoon blobs)
     blood() {
-      const w = 256, h = 256, c = C(w, h), x = c.getContext('2d'), R = mulberry32(131);
+      const w = 512, h = 512, c = C(w, h), x = c.getContext('2d'), R = mulberry32(131);
       x.clearRect(0, 0, w, h);
-      for (let i = 0; i < 40; i++) {
-        const px = 128 + (R() - 0.5) * 150, py = 128 + (R() - 0.5) * 150, r = 4 + R() * 34;
-        x.fillStyle = 'rgba(' + (70 + R() * 50 | 0) + ',8,8,' + (0.35 + R() * 0.5) + ')';
-        x.beginPath(); x.ellipse(px, py, r, r * (0.4 + R() * 0.6), R() * 3, 0, 6.2832); x.fill();
+      // pooled centre: many uneven semi-transparent layers with ragged edges
+      for (let i = 0; i < 150; i++) {
+        const a = R() * 6.2832, rr = Math.pow(R(), 1.8) * 200;
+        const px = 256 + Math.cos(a) * rr, py = 256 + Math.sin(a) * rr * 0.92;
+        const rad = 5 + R() * 42 * (1 - rr / 250);
+        x.fillStyle = 'rgba(' + (34 + R() * 26 | 0) + ',' + (5 + R() * 4 | 0) + ',4,' + (0.16 + R() * 0.26) + ')';
+        x.beginPath(); x.ellipse(px, py, rad, rad * (0.4 + R() * 0.8), R() * 3.14, 0, 6.2832); x.fill();
       }
-      for (let i = 0; i < 24; i++) {
-        const px = 128 + (R() - 0.5) * 190, py = 128 + (R() - 0.5) * 190, r = 1 + R() * 5;
-        x.fillStyle = 'rgba(96,10,10,' + (0.4 + R() * 0.5) + ')'; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill();
+      // radial cast-off streaks
+      for (let i = 0; i < 70; i++) {
+        const a = R() * 6.2832, r0 = 30 + R() * 120, len = 10 + R() * 70;
+        const px = 256 + Math.cos(a) * r0, py = 256 + Math.sin(a) * r0 * 0.92;
+        x.strokeStyle = 'rgba(' + (42 + R() * 24 | 0) + ',6,5,' + (0.14 + R() * 0.24) + ')';
+        x.lineWidth = 1 + R() * 4; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * len * (0.7 + R() * 0.6), py + Math.sin(a) * len * 0.7); x.stroke();
+      }
+      // fine droplets
+      for (let i = 0; i < 260; i++) {
+        const a = R() * 6.2832, rr = Math.pow(R(), 0.7) * 225;
+        const px = 256 + Math.cos(a) * rr, py = 256 + Math.sin(a) * rr * 0.92, r = 0.8 + R() * 4.2;
+        x.fillStyle = 'rgba(' + (48 + R() * 26 | 0) + ',7,5,' + (0.18 + R() * 0.32) + ')';
+        x.beginPath(); x.ellipse(px, py, r, r * (0.6 + R() * 0.8), R() * 3, 0, 6.2832); x.fill();
       }
       return c;
     },

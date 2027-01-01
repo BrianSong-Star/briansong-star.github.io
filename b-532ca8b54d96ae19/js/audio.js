@@ -1,4 +1,6 @@
-/* BLACKOUT: 격리구역 — sound manager (WebAudio buffers + HTMLAudio fallback + BGM loop) */
+/* BLACKOUT: 격리구역 — sound manager (WebAudio buffers + HTMLAudio fallback + BGM loop)
+   v3.1: per-weapon gunshot synthesis (P226 / M870 shotgun boom / MP5 tight auto tick)
+   built by pitch-shifting + filtering the local shot.mp3 sample and layering short noise bursts. */
 (function (global) {
   'use strict';
 
@@ -37,12 +39,21 @@
   let bgmVol = 0.42;
   let bgmCurVol = 0;
   let bgmFadeTimer = null;
+  let noiseBuf = null;
 
   function safePlay(el) {
     try {
       const p = el.play();
       if (p && p.catch) p.catch(function () {});
     } catch (e) {}
+  }
+
+  function makeNoise() {
+    if (!ac || noiseBuf) return;
+    const len = Math.floor(ac.sampleRate * 0.5);
+    noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   }
 
   function buildPools() {
@@ -68,6 +79,7 @@
       ac = null;
       return;
     }
+    makeNoise();
     for (const k in SFX_FILES) {
       (function (key) {
         fetch(SFX_FILES[key])
@@ -84,7 +96,8 @@
     }
   }
 
-  function playBuffer(name, vol, rate) {
+  // opts: { type:'lowpass'|'highpass', freq, Q }
+  function playBuffer(name, vol, rate, opts) {
     if (!ac || !buffers[name]) return false;
     try {
       if (ac.state === 'suspended') ac.resume();
@@ -93,13 +106,37 @@
       src.playbackRate.value = rate || 1;
       const g = ac.createGain();
       g.gain.value = (vol == null ? (SFX_VOL[name] || 0.6) : vol);
-      src.connect(g);
+      if (opts && opts.type) {
+        const f = ac.createBiquadFilter();
+        f.type = opts.type; f.frequency.value = opts.freq || 1200; f.Q.value = opts.Q || 0.7;
+        src.connect(f); f.connect(g);
+      } else src.connect(g);
       g.connect(ac.destination);
       src.start(0);
       return true;
     } catch (e) {
       return false;
     }
+  }
+
+  // short filtered noise layer (shotgun thump / smg snap / shell click)
+  function noiseLayer(vol, dur, freq, type, rate) {
+    if (!ac || !noiseBuf || muted) return false;
+    try {
+      if (ac.state === 'suspended') ac.resume();
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      src.playbackRate.value = rate || 1;
+      const f = ac.createBiquadFilter();
+      f.type = type || 'lowpass'; f.frequency.value = freq || 900; f.Q.value = 0.8;
+      const g = ac.createGain();
+      const t0 = ac.currentTime;
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+      return true;
+    } catch (e) { return false; }
   }
 
   function playPool(name, vol, rate) {
@@ -142,6 +179,22 @@
       if (!unlocked) return;
       if (!playBuffer(name, vol, rate)) playPool(name, vol, rate);
     },
+    /* weapon-specific gunshots — clearly different timbre per gun */
+    playShot: function (kind) {
+      if (muted || !unlocked) return;
+      if (kind === 'shotgun') {
+        // deep double-layered boom: sample pitched way down + low thump + mid crack
+        if (!playBuffer('shot', 0.95, 0.58, { type: 'lowpass', freq: 2600, Q: 0.6 })) playPool('shot', 0.95, 0.6);
+        noiseLayer(0.72, 0.24, 340, 'lowpass', 0.7);
+        noiseLayer(0.30, 0.07, 2400, 'bandpass', 1.2);
+      } else if (kind === 'smg') {
+        // tight, snappy, higher-pitched tick
+        if (!playBuffer('shot', 0.40, 1.62 + Math.random() * 0.08, { type: 'highpass', freq: 380, Q: 0.7 })) playPool('shot', 0.42, 1.55);
+        noiseLayer(0.20, 0.035, 2800, 'bandpass', 2.2);
+      } else {
+        if (!playBuffer('shot', 0.62, 0.97 + Math.random() * 0.07, { type: 'lowpass', freq: 6500 })) playPool('shot', 0.62, 1.0);
+      }
+    },
     setMuted: function (m) {
       muted = !!m;
       if (bgmEl) bgmEl.muted = muted;
@@ -168,7 +221,8 @@
       return {
         unlocked: unlocked, webAudio: !!ac, ctxState: ac ? ac.state : null,
         buffers: Object.keys(buffers).length, muted: muted, bgmWanted: bgmWanted,
-        bgmPaused: bgmEl ? bgmEl.paused : null, bgmTime: bgmEl ? bgmEl.currentTime : 0
+        bgmPaused: bgmEl ? bgmEl.paused : null, bgmTime: bgmEl ? bgmEl.currentTime : 0,
+        noise: !!noiseBuf
       };
     }
   };

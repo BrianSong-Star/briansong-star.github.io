@@ -170,7 +170,7 @@
     // right rusty door beside camera -> glowing pillar + red beacon + QUARANTINE sign ~7m ahead)
     {
       // ---- floor: Poly Haven hangar_concrete_floor + puddle roughness contrast
-      planeP(5.2, 52.4, 'floor', { env: 0.52, roughness: 1.0, metalness: 0.03, normalScale: 0.9, tint: 0x62676c }, 0, 0, -18, -Math.PI / 2, 0, 0, 2.6, 26.2);
+      planeP(5.2, 52.4, 'floor', { env: 0.30, roughness: 1.0, metalness: 0.02, normalScale: 0.9, tint: 0x62676c }, 0, 0, -18, -Math.PI / 2, 0, 0, 2.6, 26.2);
       // hazard stripe floor lines
       plane(0.24, 52.4, new THREE.MeshStandardMaterial({ map: TEX.tex('hazard', 1, 30), roughness: 0.7, metalness: 0.05, envMapIntensity: 0.3, color: 0x8f8f8f }), 2.30, 0.011, -18, -Math.PI / 2);
       plane(0.24, 52.4, new THREE.MeshStandardMaterial({ map: TEX.tex('hazard', 1, 30), roughness: 0.7, metalness: 0.05, envMapIntensity: 0.3, color: 0x8f8f8f }), -2.30, 0.011, -18, -Math.PI / 2);
@@ -288,7 +288,7 @@
       beacon(-2.44, 2.05, -32.8, Math.PI / 2, { intensity: 0, lit: false });
 
       // ---- blood decals
-      const bloodM = new THREE.MeshStandardMaterial({ map: TEX.tex('blood', 1, 1), transparent: true, opacity: 0.86, depthWrite: false, roughness: 0.32, metalness: 0.0, envMapIntensity: 0.5 });
+      const bloodM = new THREE.MeshStandardMaterial({ map: TEX.tex('blood', 1, 1), transparent: true, opacity: 0.62, depthWrite: false, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.18, color: 0xb8b0ac });
       plane(1.9, 1.9, bloodM, 1.05, 0.021, -15.5, -Math.PI / 2, 0, 0.7);
       plane(1.5, 1.5, bloodM, -0.95, 0.021, -34.2, -Math.PI / 2, 0, 2.4);
       plane(1.3, 1.3, bloodM, -0.3, 0.021, -8.2, -Math.PI / 2, 0, 1.1);
@@ -331,7 +331,7 @@
 
     /* ================================================== ZONE 2: TURN & ATRIUM */
     {
-      planeP(36.4, 20.4, 'floor', { tint: 0x63686e, env: 0.5, roughness: 1.0, normalScale: 0.9 }, -12, 0.004, -54, -Math.PI / 2, 0, 0, 18, 10);
+      planeP(36.4, 20.4, 'floor', { tint: 0x63686e, env: 0.30, roughness: 1.0, normalScale: 0.9 }, -12, 0.004, -54, -Math.PI / 2, 0, 0, 18, 10);
       planeP(36.4, 20.4, 'ceiling', { tint: 0x383c42, env: 0.05 }, -12, 4.3, -54, Math.PI / 2, 0, 0, 18, 10);
       const WL = { tint: 0x62676e, env: 0.08, normalScale: 1.2 };
       boxP(27.6, 4.3, 0.32, 'wallAlt', WL, -16.3, 2.15, -43.84, 0, 12, 1.2);
@@ -392,7 +392,7 @@
       beacon(-26, 4.0, -55.2, -Math.PI * 0.6, { intensity: 0, lit: false });
 
       // blood + debris + props
-      const bloodM = new THREE.MeshStandardMaterial({ map: TEX.tex('blood', 1, 1), transparent: true, opacity: 0.8, depthWrite: false, roughness: 0.35, envMapIntensity: 0.6 });
+      const bloodM = new THREE.MeshStandardMaterial({ map: TEX.tex('blood', 1, 1), transparent: true, opacity: 0.58, depthWrite: false, roughness: 0.62, envMapIntensity: 0.18, color: 0xb8b0ac });
       plane(2.2, 2.2, bloodM, -6.5, 0.02, -53.6, -Math.PI / 2, 0, 1.1);
       plane(1.6, 1.6, bloodM, -21, 0.02, -49.4, -Math.PI / 2, 0, 0.3);
       plane(1.8, 1.8, bloodM, -28.2, 0.02, -52.4, -Math.PI / 2, 0, 2.2);
@@ -409,7 +409,7 @@
 
     /* ======================================================= ZONE 3: BIO-LAB */
     {
-      planeP(48.4, 12.4, 'floor', { tint: 0x636b6d, env: 0.5, roughness: 1.0, normalScale: 0.9 }, -54, 0.006, -51, -Math.PI / 2, 0, 0, 24, 6);
+      planeP(48.4, 12.4, 'floor', { tint: 0x636b6d, env: 0.30, roughness: 1.0, normalScale: 0.9 }, -54, 0.006, -51, -Math.PI / 2, 0, 0, 24, 6);
       const HM = new THREE.MeshStandardMaterial({ map: TEX.tex('hazard', 1, 24), roughness: 0.7, color: 0xbdbdbd });
       plane(48, 0.24, HM, -54, 0.014, -55.65, -Math.PI / 2);
       plane(48, 0.24, HM, -54, 0.014, -46.35, -Math.PI / 2);
@@ -472,7 +472,7 @@
       plane(3.0, 0.75, signMat('signLab', 0.7), -58, 2.62, -57.34, 0, 0);
       plane(3.0, 0.75, signMat('signAlert', 0.6), -70, 2.62, -44.66, 0, Math.PI);
       plane(3.6, 1.8, bmat({ map: TEX.tex('graffitiOmega', 1, 1), transparent: true, opacity: 0.92, depthWrite: false }), -52.5, 1.55, -57.32, 0, 0);
-      const bloodM = new THREE.MeshStandardMaterial({ map: TEX.tex('blood', 1, 1), transparent: true, opacity: 0.85, depthWrite: false, roughness: 0.35, envMapIntensity: 0.6 });
+      const bloodM = new THREE.MeshStandardMaterial({ map: TEX.tex('blood', 1, 1), transparent: true, opacity: 0.6, depthWrite: false, roughness: 0.62, envMapIntensity: 0.18, color: 0xb8b0ac });
       plane(2.2, 2.2, bloodM, -45, 0.02, -52.2, -Math.PI / 2, 0, 0.4);
       plane(1.8, 1.8, bloodM, -57, 0.02, -49.6, -Math.PI / 2, 0, 1.9);
       plane(2.0, 2.0, bloodM, -65, 0.02, -52.6, -Math.PI / 2, 0, 3.0);
@@ -492,7 +492,7 @@
 
     /* =================================================== ZONE 4: ROOFTOP HELIPAD */
     {
-      planeP(30.6, 40.6, 'floor', { tint: 0x515861, env: 0.55, roughness: 1.0, normalScale: 0.9, metalness: 0.03 }, -71, -0.002, -26, -Math.PI / 2, 0, 0, 15, 20);
+      planeP(30.6, 40.6, 'floor', { tint: 0x515861, env: 0.32, roughness: 1.0, normalScale: 0.9, metalness: 0.02 }, -71, -0.002, -26, -Math.PI / 2, 0, 0, 15, 20);
       const HP = A.mat('ceiling', { tint: 0xb9c3cf, env: 0.4 });
       plane(25, 25, new THREE.MeshStandardMaterial({ map: TEX.tex('helipad', 1, 1), roughness: 0.45, metalness: 0.05, envMapIntensity: 0.7 }), -71, 0.012, -22, -Math.PI / 2);
       // parapet walls — concrete PBR

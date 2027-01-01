@@ -31,15 +31,19 @@
   ];
   const SPRITES = {
     enemy_normal: 'img/enemy_normal.png',
+    enemy_normal_b: 'img/enemy_normal_b.png',
     enemy_runner: 'img/enemy_runner.png',
+    enemy_runner_b: 'img/enemy_runner_b.png',
     enemy_brute: 'img/enemy_brute.png',
-    enemy_boss: 'img/enemy_boss.png'
+    enemy_brute_b: 'img/enemy_brute_b.png',
+    enemy_boss: 'img/enemy_boss.png',
+    enemy_boss_b: 'img/enemy_boss_b.png'
   };
   const HDRI = 'hdri/debris_basement_corridor_1k.hdr';
 
   const A = {
     textures: {}, pbrs: {}, models: {}, gltf: {}, sprites: {}, hdri: null,
-    maxTex: 1024,
+    maxTex: 1024, aniso: 4,
     stats: { pbrFiles: 0, models: 0, modelMeshes: 0, sprites: 0, hdri: 0, pbrSets: 0, downscaled: 0, failed: [] },
     loaded: false, loadMs: 0
   };
