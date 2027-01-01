@@ -47,31 +47,42 @@
     }
 
     /* ------------------------------------------------------------ layout */
-    resize() {
-      const W = window.innerWidth, H = window.innerHeight;
-      const isMobile = Math.min(W, H) < 700 || (navigator.maxTouchPoints || 0) > 1;
+    resize(W, H) {
+      // W,H = visible (visual) viewport in CSS px, supplied by UI.applyViewportMetrics().
+      // Falls back to visualViewport / innerWidth when called without args.
+      const vv = window.visualViewport;
+      let w = W, h = H;
+      if (!(w > 0 && h > 0)) {
+        w = (vv && vv.width > 0) ? vv.width : window.innerWidth;
+        h = (vv && vv.height > 0) ? vv.height : window.innerHeight;
+      }
+      const iw = window.innerWidth || w, ih = window.innerHeight || h;
+      w = Math.max(1, Math.min(w, iw)); h = Math.max(1, Math.min(h, ih));
+      const isMobile = Math.min(w, h) < 700 || (navigator.maxTouchPoints || 0) > 1;
       const dprCap = isMobile ? 1.5 : 2;
-      const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
-      this.canvas.width = Math.max(1, Math.round(W * dpr));
-      this.canvas.height = Math.max(1, Math.round(H * dpr));
-      this.canvas.style.width = W + 'px';
-      this.canvas.style.height = H + 'px';
-      const aspect = W / H;
+      const useDpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, dprCap));
+      this.canvas.width = Math.max(1, Math.round(w * useDpr));
+      this.canvas.height = Math.max(1, Math.round(h * useDpr));
+      this.canvas.style.width = w + 'px';
+      this.canvas.style.height = h + 'px';
+      const aspect = w / h;
       let worldW, scale, offX = 0, offY = 0;
       if (aspect >= 1.35) {
+        // contain: the 540-unit-tall world always fits fully inside the visible box (short iPhone
+        // landscape 640×280 / 700×310 included), worldW widens to fill the remaining width.
         worldW = clamp(WORLD_H * aspect, 850, 1400);
-        scale = Math.min(W / worldW, H / WORLD_H);
-        offX = (W - worldW * scale) / 2;
-        offY = (H - WORLD_H * scale) / 2;
+        scale = Math.min(w / worldW, h / WORLD_H);
+        offX = (w - worldW * scale) / 2;
+        offY = (h - WORLD_H * scale) / 2;
       } else {
         worldW = 640;
-        scale = W / worldW;
+        scale = w / worldW;
         offX = 0;
-        offY = (H - WORLD_H * scale) / 2;
+        offY = (h - WORLD_H * scale) / 2;
       }
       const prevW = this.worldW;
       this.worldW = worldW;
-      this.view = { scale: scale, offX: offX, offY: offY, dpr: dpr, w: W, h: H, mobile: isMobile };
+      this.view = { scale: scale, offX: offX, offY: offY, dpr: useDpr, w: w, h: h, mobile: isMobile };
       if (this.state === 'menu') this.layoutPositions();
       else if (prevW !== worldW) this.layoutPositions(true);
     }

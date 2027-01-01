@@ -43,7 +43,7 @@
     for (const k of Object.keys(IMAGES)) tasks.push({ key: k, src: IMAGES[k] });
     const manifests = {};
     for (const f of FIGHTERS) {
-      const res = await fetch('assets/sprites/' + f + '.json');
+      const res = await fetch('assets/sprites/' + f + '.json?v=1.1');
       if (!res.ok) throw new Error('sprite manifest failed: ' + f);
       manifests[f] = await res.json();
       for (const p of POSES) tasks.push({ key: 'sp:' + f + ':' + p, src: manifests[f].poses[p].file });

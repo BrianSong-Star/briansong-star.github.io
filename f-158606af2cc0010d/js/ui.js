@@ -10,6 +10,7 @@
       this.trail = [{ pct: 100, prev: 100, hold: 0 }, { pct: 100, prev: 100, hold: 0 }];
       this._annT = null; this._resT = null; this.lastResult = null;
       this.touchMode = false;
+      this.vp = null; this._vpReady = false;
       this.cacheEls();
       this.bindTitle();
       this.bindHudButtons();
@@ -18,7 +19,7 @@
       this.bindHooks();
       I18N.apply();
       this.applyLang();
-      this.onResize();
+      this.setupViewport();
     }
 
     $(id) { return document.getElementById(id); }
@@ -99,6 +100,7 @@
       this.el.result.classList.add('hidden');
       this.game.refreshMenu();
       this.updateMuteUi();
+      this.fitTitle();
     }
 
     /* ---------------- touch ---------------- */
@@ -162,23 +164,106 @@
       const gesture = () => { this.firstGesture(); };
       window.addEventListener('pointerdown', gesture, { capture: true, passive: true });
       window.addEventListener('keydown', gesture, { capture: true });
-      window.addEventListener('resize', () => this.onResize());
-      window.addEventListener('orientationchange', () => setTimeout(() => this.onResize(), 120));
       window.addEventListener('ironfist:lang', () => this.applyLang());
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Escape' && document.body.classList.contains('in-match')) this.toTitle();
       });
+      // iOS ignores user-scalable=no: block pinch/double-tap zoom gestures so the play field never
+      // gets stuck zoomed or panned (rotation/zoom glitches are still absorbed by the visualViewport fit).
+      const stopZoom = (e) => { e.preventDefault(); };
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stopZoom, { passive: false }));
+      document.addEventListener('dblclick', stopZoom, { passive: false });
+    }
+
+    /* ---------------- viewport fit (iOS Chrome/Safari landscape bars + zoomed visualViewport) ---------------- */
+    setupViewport() {
+      const apply = () => this.applyViewportMetrics();
+      this._applyViewport = apply;
+      window.addEventListener('resize', apply);
+      window.addEventListener('orientationchange', () => {
+        apply(); setTimeout(apply, 80); setTimeout(apply, 240); setTimeout(apply, 520);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', apply);
+        window.visualViewport.addEventListener('scroll', apply);
+      }
+      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+        window.screen.orientation.addEventListener('change', apply);
+      }
+      apply();
+    }
+
+    applyViewportMetrics() {
+      const root = document.documentElement;
+      const vv = window.visualViewport;
+      const iw = window.innerWidth || root.clientWidth || 0;
+      const ih = window.innerHeight || root.clientHeight || 0;
+      let w, h, ox = 0, oy = 0;
+      if (vv && vv.width > 0 && vv.height > 0) {
+        // visual viewport = what is ACTUALLY visible: excludes iOS toolbar overlays, reflects pinch zoom & pan.
+        w = vv.width; h = vv.height; ox = vv.offsetLeft || 0; oy = vv.offsetTop || 0;
+      } else {
+        w = iw || 360; h = ih || 640;
+      }
+      if (iw > 0) w = Math.min(w, iw);
+      if (ih > 0) h = Math.min(h, ih);
+      w = Math.max(240, Math.round(w * 100) / 100);
+      h = Math.max(200, Math.round(h * 100) / 100);
+      root.style.setProperty('--app-w', w + 'px');
+      root.style.setProperty('--app-h', h + 'px');
+      root.style.setProperty('--app-x', ox + 'px');
+      root.style.setProperty('--app-y', oy + 'px');
+      this.vp = { w: w, h: h, ox: ox, oy: oy };
+      this._vpReady = true;
+      this.onResize();
+    }
+
+    /** Safety net: if font metrics / language strings make the title taller or wider than the visible box,
+     *  scale the whole title-inner down (and nudge it inward) so every control stays inside with margin. */
+    fitTitle() {
+      const inner = document.querySelector('.title-inner');
+      if (!inner || !this.vp) return;
+      inner.style.transform = '';
+      if (this.el.title && this.el.title.classList.contains('hidden')) return;
+      const ir = inner.getBoundingClientRect();
+      if (!ir.width || !ir.height) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const els = inner.querySelectorAll('.title-head, .fighters, .setup, .title-foot .hint-keys, .title-foot .hint-touch');
+      for (const el of els) {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        if (r.left < minX) minX = r.left; if (r.right > maxX) maxX = r.right;
+        if (r.top < minY) minY = r.top; if (r.bottom > maxY) maxY = r.bottom;
+      }
+      if (!isFinite(minX)) return;
+      const pad = 3; // breathing margin (px)
+      const cw = Math.max(1, maxX - minX), ch = Math.max(1, maxY - minY);
+      let k = Math.min(1, (ir.width - pad * 2) / cw, (ir.height - pad * 2) / ch);
+      if (k > 0.999) return;
+      k = Math.max(0.5, k);
+      const cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2;
+      const nMinX = cx + (minX - cx) * k, nMaxX = cx + (maxX - cx) * k;
+      const nMinY = cy + (minY - cy) * k, nMaxY = cy + (maxY - cy) * k;
+      let dx = 0, dy = 0;
+      if (nMinX < ir.left + pad) dx = ir.left + pad - nMinX; else if (nMaxX > ir.right - pad) dx = ir.right - pad - nMaxX;
+      if (nMinY < ir.top + pad) dy = ir.top + pad - nMinY; else if (nMaxY > ir.bottom - pad) dy = ir.bottom - pad - nMaxY;
+      inner.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
     }
 
     onResize() {
-      this.game.resize();
-      const portrait = window.innerHeight > window.innerWidth;
+      if (!this._vpReady) return;
+      const w = this.vp.w, h = this.vp.h;
+      this.game.resize(w, h);
+      const portrait = h > w;
       let dismissed = false;
       try { dismissed = localStorage.getItem('ironfist_hint_dismissed') === '1'; } catch (e) {}
       this.el.rotateHint.classList.toggle('hidden', !(portrait && !dismissed));
       const coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window) || /[?&]touch=1/.test(location.search);
       this.touchMode = !!coarse;
       document.body.classList.toggle('touch-on', this.touchMode);
+      this.fitTitle();
     }
 
     /* ---------------- hooks from the engine ---------------- */
@@ -304,6 +389,7 @@
       if (g.fighters.length && this.el.roundTag) {
         this.el.roundTag.textContent = g.round >= 3 ? I18N.t('finalRound') : (I18N.t('round') + ' ' + g.round);
       }
+      this.fitTitle();
     }
 
     updateMuteUi() {

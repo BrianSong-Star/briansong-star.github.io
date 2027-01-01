@@ -302,17 +302,28 @@
       const dw = pm.w / ppu, dh = pm.h / ppu;
       const feetY = game.floorY - this.y;
       const dx = this.x - pm.anchorX / ppu;
-      const dy = feetY - dh;
+      // per-pose baseline offset (world units, +down): used by kai's KO pose so the body lies ON the deck
+      const dy = feetY - dh + (pm.yOffset || 0);
 
-      // ground shadow (fades with jump height)
-      if (!(this.state === 'ko' && this.y <= 0)) {
+      // ground contact shadow (soft ellipse, fades/shrinks with jump height).
+      // A landed KO body lies across the floor → wide shadow centred under the whole body.
+      {
+        const wide = pose === 'ko' && this.y <= 0.001;
         const sh = Math.max(0.25, 1 - this.y / 220);
+        const sx = this.x + (wide ? this.facing * 11 : 0);
+        const sy = game.floorY + (wide ? 1 : 3);
+        const rx = (wide ? 72 : 46) * sh, ry = (wide ? 15 : 10) * sh;
         ctx.save();
-        ctx.globalAlpha = 0.45 * sh;
-        ctx.fillStyle = '#000';
-        ctx.beginPath();
-        ctx.ellipse(this.x, game.floorY + 3, 46 * sh, 10 * sh, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = (wide ? 0.72 : 0.5) * sh;
+        ctx.translate(sx, sy);
+        ctx.scale(rx, ry);
+        const sg = ctx.createRadialGradient(0, 0, 0.1, 0, 0, 1);
+        sg.addColorStop(0, 'rgba(0,0,0,1)');
+        sg.addColorStop(0.55, 'rgba(0,0,0,0.9)');
+        sg.addColorStop(0.8, 'rgba(0,0,0,0.45)');
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
