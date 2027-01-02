@@ -97,6 +97,8 @@
       this.el.dpCells = { up: document.querySelector('.dp-up'), down: document.querySelector('.dp-down'), left: document.querySelector('.dp-left'), right: document.querySelector('.dp-right') };
       this.el.abtns = Array.from(document.querySelectorAll('.abtn'));
       this.el.btnSpecial = document.querySelector('.abtn[data-btn="special"]');
+      this.el.spTag = this.el.btnSpecial ? this.el.btnSpecial.querySelector('.sp-tag') : null;
+      this.el.dpKnob = this.$('dpKnob');
       this.el.zoneEls = [{ root: this.el.p1Zones, key: 'p1' }, { root: this.el.p2Zones, key: 'p2' }];
     }
 
@@ -288,7 +290,7 @@
     leaveCombat(toHub) {
       clearTimeout(this._resT);
       this.clearAnnounce();
-      this.adapter.clearTouch();
+      this.resetTouchState();
       this.el.result.classList.add('hidden');
       this.el.trainPanel.classList.add('hidden');
       document.body.classList.remove('in-match');
@@ -899,35 +901,146 @@
       if (node && node.type === 'line') this.advanceVN();
     }
 
-    /* ============================================================ Touch controls */
+    /* ============================================================ Touch controls (v1.2) */
+    /** Independent per-pointer touch layer:
+     *  - left virtual analog stick: its own pointerId (drag = 8-way analog with deadzone + moving thumb knob)
+     *  - right action buttons: Map(pointerId -> btnName) + per-button pointer counts, so the stick and any
+     *    buttons (or two buttons) work at the exact same time with different fingers.
+     *  Uses Pointer Events with pointer capture; falls back to Touch Events (identifier) where PointerEvent is absent.
+     */
     bindTouch() {
       const adapter = this.adapter;
       const pad = this.el.dpad;
-      let activeId = null;
-      const applyDirs = (e) => {
+      const knob = this.el.dpKnob;
+      const hasPE = !!window.PointerEvent;
+      const state = this.touchState = { stickId: null, btnPtrs: new Set(), btnMap: new Map(), counts: {} };
+
+      const clearDirs = () => {
+        for (const d of ['left', 'right', 'up', 'down']) {
+          adapter.setTouch(0, d, false);
+          if (this.el.dpCells && this.el.dpCells[d]) this.el.dpCells[d].classList.remove('active');
+        }
+      };
+
+      const applyStick = (cx, cy) => {
         const r = pad.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        if (!r.width || !r.height) return;
+        const dx = (cx - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (cy - (r.top + r.height / 2)) / (r.height / 2);
+        const mag = Math.hypot(dx, dy);
+        const cl = mag > 1 ? 1 / mag : 1;
+        if (knob) knob.style.transform = 'translate(' + (dx * cl * r.width * 0.27).toFixed(1) + 'px,' + (dy * cl * r.height * 0.27).toFixed(1) + 'px)';
         const dead = 0.30;
         const L = dx < -dead, R = dx > dead, U = dy < -dead, D = dy > dead;
         adapter.setTouch(0, 'left', L); adapter.setTouch(0, 'right', R); adapter.setTouch(0, 'up', U); adapter.setTouch(0, 'down', D);
-        if (this.el.dpCells.left) this.el.dpCells.left.classList.toggle('active', L);
-        if (this.el.dpCells.right) this.el.dpCells.right.classList.toggle('active', R);
-        if (this.el.dpCells.up) this.el.dpCells.up.classList.toggle('active', U);
-        if (this.el.dpCells.down) this.el.dpCells.down.classList.toggle('active', D);
+        if (this.el.dpCells) {
+          if (this.el.dpCells.left) this.el.dpCells.left.classList.toggle('active', L);
+          if (this.el.dpCells.right) this.el.dpCells.right.classList.toggle('active', R);
+          if (this.el.dpCells.up) this.el.dpCells.up.classList.toggle('active', U);
+          if (this.el.dpCells.down) this.el.dpCells.down.classList.toggle('active', D);
+        }
         if (L || R || U || D) this.firstGesture();
       };
-      const clearDirs = () => { for (const d of ['left', 'right', 'up', 'down']) { adapter.setTouch(0, d, false); if (this.el.dpCells[d]) this.el.dpCells[d].classList.remove('active'); } };
-      pad.addEventListener('pointerdown', (e) => { e.preventDefault(); activeId = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch (err) {} applyDirs(e); });
-      pad.addEventListener('pointermove', (e) => { if (activeId === e.pointerId) { e.preventDefault(); applyDirs(e); } });
-      const padEnd = (e) => { if (activeId === e.pointerId) { activeId = null; clearDirs(); } };
-      pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd); pad.addEventListener('lostpointercapture', padEnd);
+
+      const releaseStick = () => {
+        state.stickId = null;
+        pad.classList.remove('on');
+        if (knob) knob.style.transform = '';
+        clearDirs();
+      };
+
+      // ---- stick: only the pointer that started on the pad drives it (a second finger on the pad is ignored) ----
+      const stickDown = (e) => {
+        if (state.stickId !== null && state.stickId !== e.pointerId) return;
+        e.preventDefault();
+        state.stickId = e.pointerId;
+        if (hasPE) { try { pad.setPointerCapture(e.pointerId); } catch (err) {} }
+        pad.classList.add('on');
+        applyStick(e.clientX, e.clientY);
+        this.firstGesture();
+      };
+      const stickMove = (e) => { if (state.stickId === e.pointerId) { e.preventDefault(); applyStick(e.clientX, e.clientY); } };
+      const stickEnd = (e) => { if (state.stickId === e.pointerId) releaseStick(); };
+      if (hasPE) {
+        pad.addEventListener('pointerdown', stickDown);
+        pad.addEventListener('pointermove', stickMove);
+        pad.addEventListener('pointerup', stickEnd);
+        pad.addEventListener('pointercancel', stickEnd);
+        pad.addEventListener('lostpointercapture', stickEnd);
+      } else {
+        const wrapT = (fn) => (e) => {
+          e.preventDefault();
+          const list = e.changedTouches;
+          for (let i = 0; i < list.length; i++) { const c = list[i]; fn({ pointerId: 't' + c.identifier, clientX: c.clientX, clientY: c.clientY, preventDefault() {} }); }
+        };
+        pad.addEventListener('touchstart', wrapT(stickDown), { passive: false });
+        pad.addEventListener('touchmove', wrapT(stickMove), { passive: false });
+        pad.addEventListener('touchend', wrapT(stickEnd), { passive: false });
+        pad.addEventListener('touchcancel', wrapT(stickEnd), { passive: false });
+      }
       pad.addEventListener('contextmenu', e => e.preventDefault());
+
+      // ---- right-side action buttons: independent pointerId map (true multi-touch) ----
+      const setBtn = (pid, btn) => {
+        const name = btn ? btn.dataset.btn : null;
+        const cur = state.btnMap.get(pid) || null;
+        if (cur === name) return;
+        if (cur) {
+          state.counts[cur] = Math.max(0, (state.counts[cur] || 0) - 1);
+          if (state.counts[cur] === 0) {
+            adapter.setTouch(0, cur, false);
+            const old = this.el.abtns.find(b => b.dataset.btn === cur);
+            if (old) old.classList.remove('active');
+          }
+        }
+        if (name) {
+          state.btnMap.set(pid, name);
+          state.counts[name] = (state.counts[name] || 0) + 1;
+          if (state.counts[name] === 1) { adapter.setTouch(0, name, true); btn.classList.add('active'); }
+          this.firstGesture();
+        } else {
+          state.btnMap.delete(pid);
+        }
+      };
+      const hitBtn = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        const b = el && el.closest ? el.closest('.abtn') : null;
+        return (b && this.el.abtns.indexOf(b) >= 0) ? b : null;
+      };
       this.el.abtns.forEach(btn => {
-        const name = btn.dataset.btn;
-        const down = (e) => { e.preventDefault(); e.stopPropagation(); try { btn.setPointerCapture(e.pointerId); } catch (err) {} adapter.setTouch(0, name, true); btn.classList.add('active'); this.firstGesture(); };
-        const up = (e) => { adapter.setTouch(0, name, false); btn.classList.remove('active'); };
-        btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('lostpointercapture', up);
+        const down = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (hasPE) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} }
+          state.btnPtrs.add(e.pointerId);
+          setBtn(e.pointerId, btn);
+        };
+        const move = (e) => {
+          if (!state.btnPtrs.has(e.pointerId)) return;
+          // thumb roll: pointer capture keeps events on the origin button, so hit-test what is under the finger
+          setBtn(e.pointerId, hitBtn(e.clientX, e.clientY));
+        };
+        const up = (e) => {
+          if (!state.btnPtrs.has(e.pointerId)) return;
+          setBtn(e.pointerId, null);
+          state.btnPtrs.delete(e.pointerId);
+        };
+        if (hasPE) {
+          btn.addEventListener('pointerdown', down);
+          btn.addEventListener('pointermove', move);
+          btn.addEventListener('pointerup', up);
+          btn.addEventListener('pointercancel', up);
+          btn.addEventListener('lostpointercapture', up);
+        } else {
+          const wrapB = (fn) => (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const list = e.changedTouches;
+            for (let i = 0; i < list.length; i++) { const c = list[i]; fn({ pointerId: 't' + c.identifier, clientX: c.clientX, clientY: c.clientY, preventDefault() {}, stopPropagation() {} }); }
+          };
+          btn.addEventListener('touchstart', wrapB((e) => { state.btnPtrs.add(e.pointerId); setBtn(e.pointerId, btn); }), { passive: false });
+          btn.addEventListener('touchmove', wrapB(move), { passive: false });
+          btn.addEventListener('touchend', wrapB(up), { passive: false });
+          btn.addEventListener('touchcancel', wrapB(up), { passive: false });
+        }
         btn.addEventListener('contextmenu', e => e.preventDefault());
       });
       // story box click to advance
@@ -935,6 +1048,33 @@
         if (e.target.closest('.vn-choice') || e.target.closest('#vnExit')) return;
         this.vnBoxClick();
       });
+    }
+
+    /** Releases every touch pointer held by the control layer (round end / pause / leave / blur / hidden). */
+    resetTouchState() {
+      const st = this.touchState;
+      if (st) { st.stickId = null; st.btnPtrs.clear(); st.btnMap.clear(); st.counts = {}; }
+      if (this.el.dpad) this.el.dpad.classList.remove('on');
+      if (this.el.dpKnob) this.el.dpKnob.style.transform = '';
+      if (this.el.dpCells) for (const d of ['left', 'right', 'up', 'down']) if (this.el.dpCells[d]) this.el.dpCells[d].classList.remove('active');
+      if (this.el.abtns) for (const b of this.el.abtns) b.classList.remove('active');
+      if (this.adapter) this.adapter.clearTouch();
+    }
+
+    /** Feedback when the v1.2 special gate refuses a press (meter <50 / cooldown / stamina): shake + tick, no meter or stamina spent. */
+    onSpecialDenied(f, reason) {
+      if (f && f.index !== 0) return;
+      const btn = this.el.btnSpecial;
+      if (btn) {
+        btn.classList.remove('deny'); void btn.offsetWidth; btn.classList.add('deny');
+        clearTimeout(this._spDenyT); this._spDenyT = setTimeout(() => btn.classList.remove('deny'), 340);
+      }
+      if (reason === 'meter' && this.el.p1Super && this.el.p1Super.parentElement) {
+        const bar = this.el.p1Super.parentElement;
+        bar.classList.remove('deny'); void bar.offsetWidth; bar.classList.add('deny');
+        clearTimeout(this._spBarDenyT); this._spBarDenyT = setTimeout(() => bar.classList.remove('deny'), 340);
+      }
+      try { this.audio.play('sfx-ui', { vol: reason === 'meter' ? 0.4 : 0.55, rate: reason === 'meter' ? 0.62 : 0.9 }); } catch (e) {}
     }
 
     firstGesture() {
@@ -956,6 +1096,11 @@
       const gesture = () => { this.firstGesture(); };
       window.addEventListener('pointerdown', gesture, { capture: true, passive: true });
       window.addEventListener('keydown', gesture, { capture: true });
+      // drop any held touch pointers when the app loses focus or is hidden (no stuck stick/buttons)
+      const dropTouches = () => this.resetTouchState();
+      window.addEventListener('blur', dropTouches);
+      window.addEventListener('pagehide', dropTouches);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) dropTouches(); });
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Escape') {
           if (!this.el.story.classList.contains('hidden')) { this.closeStory(); return; }
@@ -1046,7 +1191,8 @@
         result(info) { self.onResult(info); },
         roundReset() { self.onRoundReset(); },
         onFrameData(fd) { self.updateTrainPanel(fd); },
-        onCombo() {}
+        onCombo() {},
+        onSpecialDenied(f, reason) { self.onSpecialDenied(f, reason); }
       };
     }
     onRoundReset() {
@@ -1200,9 +1346,22 @@
       const tag = g.cfg.mode === 'training' ? this.t('combat.trainingTitle') : (g.round >= 3 ? this.t('combat.finalRound') : (this.t('combat.round') + ' ' + g.round));
       if (this.el.roundTag.textContent !== tag) this.el.roundTag.textContent = tag;
       if (this.el.btnSpecial) {
+        const btn = this.el.btnSpecial;
         const s0 = g.fighters[0].super;
-        this.el.btnSpecial.classList.toggle('ready', s0 >= 25);
-        this.el.btnSpecial.classList.toggle('max', s0 >= 100);
+        const pct = Math.round(Math.max(0, Math.min(100, s0)));
+        btn.classList.toggle('locked', pct < 50);
+        btn.classList.toggle('ready', pct >= 50 && pct < 100);
+        btn.classList.toggle('max', pct >= 100);
+        if (this._spPct !== pct) { this._spPct = pct; btn.style.setProperty('--sp', pct + '%'); }
+        const tag = pct >= 100 ? 'EX' : (pct >= 50 ? '' : '50%');
+        if (this.el.spTag && this.el.spTag.textContent !== tag) this.el.spTag.textContent = tag;
+        const tip = this.t('combat.btnSpecialTip');
+        if (btn.title !== tip) btn.title = tip;
+      }
+      // leaving the fight (K.O. / round end / match end): release any held touch pointers so nothing sticks
+      if (this._hudGState !== g.state) {
+        this._hudGState = g.state;
+        if (g.state === 'ko' || g.state === 'roundEnd' || g.state === 'matchEnd') this.resetTouchState();
       }
     }
 
@@ -1210,6 +1369,11 @@
     applyLang() {
       I18N.apply(document);
       this.el.abtns.forEach(btn => { const lbl = btn.querySelector('.lbl'); const key = { light: 'combat.btnLight', heavy: 'combat.btnHeavy', guard: 'combat.btnGuard', grab: 'combat.btnGrab', special: 'combat.btnSpecial' }[btn.dataset.btn]; if (lbl && key) lbl.textContent = this.t(key); });
+      if (this.el.btnSpecial) {
+        const tip = this.t('combat.btnSpecialTip');
+        this.el.btnSpecial.title = tip;
+        this.el.btnSpecial.setAttribute('aria-label', this.t('combat.btnSpecial') + ' · ' + tip);
+      }
       this.updateMuteUi();
       this.updateWallet();
       // re-render dynamic views

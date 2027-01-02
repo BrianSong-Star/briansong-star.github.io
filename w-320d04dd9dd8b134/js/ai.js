@@ -21,6 +21,11 @@
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
+  // v1.2: the CPU obeys the exact same fair special rules as the player — never below 50% meter, 100% = EX.
+  const SPECIAL_MIN = (window.WM && window.WM.ATTACKS && window.WM.ATTACKS.special && window.WM.ATTACKS.special.cost) || 50;
+  const SPECIAL_EX = (window.WM && window.WM.ATTACKS && window.WM.ATTACKS.special && window.WM.ATTACKS.special.costEX) || 100;
+  const SPECIAL_STAMINA = (window.WM && window.WM.ATTACKS && window.WM.ATTACKS.special && window.WM.ATTACKS.special.stamina) || 22;
+
   class AIController {
     constructor(me, opp, difficulty, archetype) {
       this.me = me; this.opp = opp;
@@ -124,11 +129,12 @@
       const r = Math.random();
       const idleMul = D.idle;
       this.lastDecide = frame;
-      const canHeavy = me.stamina >= 16, canGrab = me.stamina >= 14, canSpecial = me.stamina >= 12, canDodge = me.stamina >= 20;
+      const canHeavy = me.stamina >= 16, canGrab = me.stamina >= 14, canSpecial = me.stamina >= SPECIAL_STAMINA && me.specialCd <= 0, canDodge = me.stamina >= 20;
+      const spMin = SPECIAL_MIN, spEx = SPECIAL_EX;
 
       // far away: close the gap, zone with special projectile
       if (dist > 265) {
-        if (canSpecial && me.super >= 25 && r < A.special * 0.75) { this.push({ special: true }, 1); this.push({}, 24); this.label = 'zone'; }
+        if (canSpecial && me.super >= spMin && me.super < spEx && r < A.special * 0.75) { this.push({ special: true }, 1); this.push({}, 24); this.label = 'zone'; }
         else if (r < A.special * 0.75 + 0.10 + A.spacing * 0.25) { this.push({ [toward]: true, up: true }, 1); this.push({ [toward]: true }, 20); this.push({ heavy: true }, 1); this.push({}, 26); this.label = 'jumpin'; }
         else if (r < 0.85 && Math.random() < A.dash) { this.push({ dash: toward }, 1); this.push({}, 14); this.label = 'dash'; }
         else if (Math.random() < P.aggr + 0.1) { this.push({ [toward]: true }, rnd(14, 26) * idleMul); this.label = 'advance'; }
@@ -137,8 +143,8 @@
       }
       // mid range
       if (dist > 150) {
-        if (canHeavy && me.super >= 100 && r < 0.5) { this.push({ special: true }, 1); this.push({}, 26); this.label = 'ex'; }
-        else if (canSpecial && me.super >= 25 && r < A.special) { this.push({ special: true }, 1); this.push({}, 22); this.label = 'special'; }
+        if (canSpecial && me.super >= spEx && r < 0.5) { this.push({ special: true }, 1); this.push({}, 26); this.label = 'ex'; }
+        else if (canSpecial && me.super >= spMin && r < A.special) { this.push({ special: true }, 1); this.push({}, 22); this.label = 'special'; }
         else if (r < A.special + A.dash) { this.push({ dash: toward }, 1); this.push({}, 12); this.label = 'dashin'; }
         else if (r < A.special + A.dash + 0.36) { this.push({ [toward]: true }, rnd(8, 16) * idleMul); this.label = 'stepin'; }
         else if (r < A.special + A.dash + 0.36 + A.spacing * 0.3) { this.push({ [away]: true }, rnd(8, 14)); this.label = 'space'; }
@@ -150,17 +156,17 @@
       if (canGrab && Math.random() < P.grabP * 0.6) {
         this.push({ grab: true }, 1); this.push({}, 30); this.label = 'grab'; return;
       }
-      if (canHeavy && me.super >= 100 && r < A.special * 0.85) { this.push({ special: true }, 1); this.push({}, 26); this.label = 'ex'; return; }
+      if (canSpecial && me.super >= spEx && r < A.special * 0.85) { this.push({ special: true }, 1); this.push({}, 26); this.label = 'ex'; return; }
       const chain = r < A.combo;
       if (chain) {
         this.push({ light: true }, 1); this.push({}, 6);
         if (canHeavy) { this.push({ heavy: true }, 1); this.push({}, 11); }
-        if (canSpecial && me.super >= 25) { this.push({ special: true }, 1); this.push({}, 14); }
+        if (canSpecial && me.super >= spMin) { this.push({ special: true }, 1); this.push({}, 14); }
         this.push({}, rnd(3, 7) * idleMul);
         this.label = 'chain';
       } else if (canHeavy && r < A.combo + 0.16) {
         this.push({ heavy: true }, 1); this.push({}, 16); this.push({}, rnd(2, 6)); this.label = 'heavy';
-      } else if (canSpecial && r < A.combo + 0.32 && me.super >= 25) {
+      } else if (canSpecial && r < A.combo + 0.32 && me.super >= spMin) {
         this.push({ special: true }, 1); this.push({}, 20); this.label = 'special';
       } else if (r < A.combo + 0.50) {
         this.push({ light: true }, 1); this.push({}, 8); this.push({}, rnd(2, 5)); this.label = 'jab';

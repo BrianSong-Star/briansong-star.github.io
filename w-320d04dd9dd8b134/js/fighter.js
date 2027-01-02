@@ -25,7 +25,8 @@
       dmgKey: 'air', box: { x0: 12, x1: 134, h0: 2, h1: 132 }, zones: ['lLeg', 'rLeg'],
       whoosh: 'sfx-whoosh', hitSfx: 'sfx-heavy', fx: 'heavy'
     },
-    special: { startup: 12, startupEX: 10, recovery: 22, stamina: 12, whoosh: 'sfx-whoosh', hitSfx: 'sfx-special', gain: 0 },
+    // v1.2 fair special: needs 50% super meter (100% = EX, spends the whole bar), 22 stamina and a 50f cooldown.
+    special: { startup: 12, startupEX: 10, recovery: 28, stamina: 22, cost: 50, costEX: 100, cooldown: 50, whoosh: 'sfx-whoosh', hitSfx: 'sfx-special', gain: 0 },
     grab: { startup: 5, active: 4, recovery: 18, total: 36, impactFrame: 15, stamina: 14, dmg: 76, dmgKey: 'grab', hitstun: 30, push: 9.5, hitstop: 8, gain: 8, range: 86,
             box: { x0: 4, x1: 86, h0: 0, h1: 212 }, whoosh: 'sfx-whoosh', hitSfx: 'sfx-grab' },
     dodge: { frames: 18, invulnFrom: 2, invulnTo: 12, stamina: 20 }
@@ -49,6 +50,7 @@
       this.state = 'idle'; this.stateFrame = 0;
       this.stun = 0; this.blockstun = 0; this.guarding = false; this.guardPressFrame = -999; this.prevGuardHeld = false;
       this.atk = null; this.atkFrame = 0; this.hitDone = false; this.ex = false; this.atkPowerMul = 1; this.attackStart = -999;
+      this.specialCd = 0; // frames until the next special may fire (v1.2 anti-spam cooldown)
       this.spawned = false; this.connected = false;
       this.airAttackUsed = false; this.airAtkFrame = 0; this.airHitDone = false;
       this.dodgeDir = 1; this.dodgeFrame = 0;
@@ -67,6 +69,7 @@
       this.hp = this.maxHp; this.stamina = this.maxStamina;
       this.state = 'idle'; this.stateFrame = 0; this.stun = 0; this.blockstun = 0; this.guarding = false; this.guardPressFrame = -999; this.prevGuardHeld = false;
       this.atk = null; this.atkFrame = 0; this.hitDone = false; this.ex = false; this.spawned = false; this.connected = false;
+      this.specialCd = 0;
       this.airAttackUsed = false; this.airAtkFrame = 0; this.airHitDone = false;
       this.dodgeFrame = 0; this.grabFrame = 0; this.throwFrame = 0; this.throwTarget = null; this.thrownBy = null;
       this.comboCount = 0; this.comboTimer = 0; this.zoneIdx = 0; this.buffered = null; this.bufferFrames = 0;
@@ -167,6 +170,7 @@
       this.stateFrame++;
       if (this.comboTimer > 0) this.comboTimer--;
       if (this.flash > 0) this.flash--;
+      if (this.specialCd > 0) this.specialCd--;
 
       // stamina regeneration (steady; slower while guarding / acting)
       {
@@ -175,6 +179,17 @@
       }
 
       if (this.isNeutral()) this.facing = (opp.x >= this.x) ? 1 : -1;
+
+      // v1.2 special gate (fair for player and CPU): 50% meter (100% = EX), enough stamina, cooldown clear.
+      // A press that cannot fire is consumed (never buffered, zero stamina spent) and reported for UI feedback.
+      if (pressed.special) {
+        const sd = ATTACKS.special;
+        const deny = this.super < sd.cost ? 'meter' : (this.specialCd > 0 ? 'cooldown' : (this.stamina < sd.stamina ? 'stamina' : null));
+        if (deny) {
+          pressed.special = false;
+          if (game && game.hooks && game.hooks.onSpecialDenied) game.hooks.onSpecialDenied(this, deny);
+        }
+      }
 
       // 120ms input buffer (8 frames): special > grab > heavy > light
       let pressAct = null;
@@ -244,14 +259,14 @@
 
     startSpecial(game) {
       const d = ATTACKS.special;
+      // No free 0% special anymore (v1.2): 50 meter minimum, 100 = EX (uses the full bar).
+      if (this.specialCd > 0 || this.super < d.cost) { this.consumeBuffer(); return false; }
       if (this.stamina < d.stamina) { this.consumeBuffer(); return false; }
       this.stamina -= d.stamina;
-      const ex = this.super >= 100;
-      let power = 1;
-      if (ex) { this.super = 0; power = 1; }
-      else if (this.super >= 25) { this.super -= 25; power = 1; }
-      else { power = 0.62; }
-      this.ex = ex; this.atkPowerMul = power;
+      const ex = this.super >= d.costEX;
+      this.super = ex ? Math.max(0, this.super - d.costEX) : Math.max(0, this.super - d.cost);
+      this.ex = ex; this.atkPowerMul = 1;
+      this.specialCd = d.cooldown;
       this.state = 'attack'; this.atk = 'special'; this.atkFrame = 0; this.spawned = false; this.stateFrame = 0;
       this.attackStart = game.frame; this.guarding = false; this.walkDir = 0;
       this.consumeBuffer();
