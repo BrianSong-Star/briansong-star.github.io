@@ -46,7 +46,7 @@
  "fieldCount": 40,
  "longTermCharacterTarget": 150,
  "v01Count": 5,
- "playableCount": 2,
+ "playableCount": 5,
  "statusLegend": [
   "PLAYABLE",
   "DATA_READY"
@@ -587,7 +587,7 @@
     "ending_arun_hidden_broker (숨겨진 결말 — 브로커 고발)"
    ],
    "gameplay": {
-    "status": "DATA_READY",
+    "status": "PLAYABLE",
     "hp": 940,
     "walkF": 3.6,
     "walkB": 2.9,
@@ -595,8 +595,8 @@
     "speed": 1.02,
     "defense": 0.95,
     "reachMul": 1.0,
-    "sprite": null,
-    "portrait": null,
+    "sprite": "arun",
+    "portrait": "assets/portraits/arun.jpg?v=1.3",
     "colors": {
      "primary": "#ffd24a",
      "accent": "#ff4d3d",
@@ -770,7 +770,7 @@
     "ending_rafael_hidden_master (숨겨진 결말 — 스승의 진실)"
    ],
    "gameplay": {
-    "status": "DATA_READY",
+    "status": "PLAYABLE",
     "hp": 1000,
     "walkF": 3.4,
     "walkB": 2.8,
@@ -778,8 +778,8 @@
     "speed": 1.0,
     "defense": 1.0,
     "reachMul": 1.0,
-    "sprite": null,
-    "portrait": null,
+    "sprite": "rafael",
+    "portrait": "assets/portraits/rafael.jpg?v=1.3",
     "colors": {
      "primary": "#ffd24a",
      "accent": "#2f8f4e",
@@ -953,7 +953,7 @@
     "ending_mikhail_hidden_brother (숨겨진 결말 — 형제의 클럽)"
    ],
    "gameplay": {
-    "status": "DATA_READY",
+    "status": "PLAYABLE",
     "hp": 1150,
     "walkF": 2.95,
     "walkB": 2.5,
@@ -961,8 +961,8 @@
     "speed": 0.84,
     "defense": 1.12,
     "reachMul": 1.03,
-    "sprite": null,
-    "portrait": null,
+    "sprite": "mikhail",
+    "portrait": "assets/portraits/mikhail.jpg?v=1.3",
     "colors": {
      "primary": "#8fc7ff",
      "accent": "#ff4d3d",
