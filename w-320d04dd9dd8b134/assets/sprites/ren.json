@@ -1,0 +1,54 @@
+{
+ "pxPerUnit": 3.3043478260869565,
+ "idleWorldH": 230.0,
+ "poses": {
+  "idle": {
+   "w": 550,
+   "h": 763,
+   "anchorX": 276.0,
+   "file": "assets/sprites/ren_idle.png"
+  },
+  "walk": {
+   "w": 526,
+   "h": 763,
+   "anchorX": 267.84,
+   "file": "assets/sprites/ren_walk.png"
+  },
+  "light": {
+   "w": 597,
+   "h": 760,
+   "anchorX": 279.01,
+   "file": "assets/sprites/ren_light.png"
+  },
+  "heavy": {
+   "w": 655,
+   "h": 759,
+   "anchorX": 331.96,
+   "file": "assets/sprites/ren_heavy.png"
+  },
+  "guard": {
+   "w": 493,
+   "h": 763,
+   "anchorX": 256.31,
+   "file": "assets/sprites/ren_guard.png"
+  },
+  "hit": {
+   "w": 607,
+   "h": 766,
+   "anchorX": 284.01,
+   "file": "assets/sprites/ren_hit.png"
+  },
+  "special": {
+   "w": 631,
+   "h": 763,
+   "anchorX": 370.39,
+   "file": "assets/sprites/ren_special.png"
+  },
+  "ko": {
+   "w": 632,
+   "h": 307,
+   "anchorX": 250.23,
+   "file": "assets/sprites/ren_ko.png"
+  }
+ }
+}

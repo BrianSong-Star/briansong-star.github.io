@@ -1,0 +1,54 @@
+{
+ "pxPerUnit": 3.3043478260869565,
+ "idleWorldH": 230.0,
+ "poses": {
+  "idle": {
+   "w": 550,
+   "h": 763,
+   "anchorX": 304.22,
+   "file": "assets/sprites/doyun_idle.png"
+  },
+  "walk": {
+   "w": 482,
+   "h": 764,
+   "anchorX": 243.4,
+   "file": "assets/sprites/doyun_walk.png"
+  },
+  "light": {
+   "w": 551,
+   "h": 764,
+   "anchorX": 255.4,
+   "file": "assets/sprites/doyun_light.png"
+  },
+  "heavy": {
+   "w": 602,
+   "h": 732,
+   "anchorX": 279.75,
+   "file": "assets/sprites/doyun_heavy.png"
+  },
+  "guard": {
+   "w": 482,
+   "h": 758,
+   "anchorX": 236.22,
+   "file": "assets/sprites/doyun_guard.png"
+  },
+  "hit": {
+   "w": 520,
+   "h": 757,
+   "anchorX": 224.52,
+   "file": "assets/sprites/doyun_hit.png"
+  },
+  "special": {
+   "w": 628,
+   "h": 758,
+   "anchorX": 375.91,
+   "file": "assets/sprites/doyun_special.png"
+  },
+  "ko": {
+   "w": 604,
+   "h": 256,
+   "anchorX": 252.21,
+   "file": "assets/sprites/doyun_ko.png"
+  }
+ }
+}
