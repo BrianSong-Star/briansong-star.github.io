@@ -211,6 +211,7 @@
               <span class="tiny">${t('fight.roundsBestOf')}</span>
             </div>
             <button id="startBtn" class="btn start-big" type="button">${t('fight.start')} <span style="font-size:.55em;font-style:normal">${t('fight.startSub')}</span></button>
+            <button id="onlineBtn" class="btn ghost online-btn" type="button">${t('fight.online')}</button>
             <div class="note-line" id="fightNote"></div>
           </div>
         </div>`;
@@ -234,6 +235,8 @@
       const wearBtn = p.querySelector('#wearBtn');
       if (wearBtn) wearBtn.addEventListener('click', () => { this.fight.bodyWear = !this.fight.bodyWear; this.audio.sfx('sfx-ui'); this.renderFight(); });
       p.querySelector('#startBtn').addEventListener('click', () => { this.audio.unlock(); this.audio.sfx('sfx-ui'); this.startFromHub(); });
+      const onlineBtn = p.querySelector('#onlineBtn');
+      if (onlineBtn) onlineBtn.addEventListener('click', () => { this.audio.unlock(); this.audio.sfx('sfx-ui'); if (WM.NetPlay && WM.NetPlay.init) WM.NetPlay.openLobby(); });
     }
     updateFightNote() {
       const el = this.$('fightNote'); if (!el) return;
@@ -283,6 +286,7 @@
       this.audio.unlock(); this.audio.startBgm();
       this.trail = [{ pct: 100, prev: 100, hold: 0 }, { pct: 100, prev: 100, hold: 0 }];
       this.game.startMatch(cfg);
+      if (WM.NetPlay) WM.NetPlay.updatePing();
       this.updateHud(true);
     }
 
@@ -299,6 +303,7 @@
       clearTimeout(this._resT);
       this.clearAnnounce();
       this.resetTouchState();
+      if (WM.NetPlay && WM.NetPlay.onLeaveCombat) WM.NetPlay.onLeaveCombat();
       this.el.result.classList.add('hidden');
       this.el.trainPanel.classList.add('hidden');
       document.body.classList.remove('in-match');
@@ -1252,6 +1257,8 @@
       } else if (mode === 'story') {
         S.recordMatch(win);
         note = win ? t('story.battleWin') : t('story.battleLose');
+      } else if (mode === 'online') {
+        note = t('online.matchOver');
       }
       this._resNote = note;
       clearTimeout(this._resT);
@@ -1268,7 +1275,7 @@
     renderResult() {
       const info = this.lastResult; if (!info) return;
       const t = this.t; const g = this.game; const mode = g.cfg.mode; const win = info.winner === 0;
-      const twoP = mode === 'free' && g.cfg.sub === '2p';
+      const twoP = (mode === 'free' && g.cfg.sub === '2p') || mode === 'online';
       let banner;
       if (twoP) banner = win ? t('combat.p1Win') : t('combat.p2Win');
       else banner = win ? t('combat.youWin') : t('combat.youLose');

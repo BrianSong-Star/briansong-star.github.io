@@ -39,6 +39,8 @@
       this.hooks = { announce: function () {}, result: function () {}, roundReset: function () {}, onCombo: function () {}, onFrameData: function () {} };
       this.parallaxX = 0;
       this.ready = false;
+      // v1.4 online P2P: net = active NetSession (host: authoritative sim, client: snapshot renderer)
+      this.net = null; this.netEmit = null;
     }
 
     setAssets(img, sprites) {
@@ -102,7 +104,7 @@
       this.fighters = [new WM.Fighter(this.getCombatant(this.cfg.p1), 0, this), new WM.Fighter(this.getCombatant(this.cfg.p2), 1, this)];
       const f0 = this.fighters[0], f1 = this.fighters[1];
       f0.controlType = 'human';
-      if (this.cfg.mode === 'free' && this.cfg.sub === '2p') {
+      if ((this.cfg.mode === 'free' && this.cfg.sub === '2p') || this.cfg.mode === 'online') {
         f1.controlType = 'human';
       } else if (this.cfg.mode === 'training') {
         f1.controlType = 'ai'; f1.ai = new WM.DummyController(f1);
@@ -157,6 +159,8 @@
     step() {
       this.frame++;
       this.t += 1 / 60;
+      // v1.4 online client: no local simulation — apply the host's snapshots + interpolate
+      if (this.net && this.net.role === 'client') { this.net.clientStep(); return; }
       if (this.state === 'menu') { this.updateFx(); return; }
 
       this.stateTimer++;
@@ -277,6 +281,7 @@
       att.gainSuper(3);
       this.audio.sfx('sfx-grab');
       this.rings.push({ kind: 'ring', x: def.x, h: 120, t: 0, dur: 10, r0: 8, r1: 46, color: '#ffe36b', thick: 4 });
+      if (this.netEmit) this.netEmit('grab', { x: Math.round(def.x), h: 120 });
       if (this.cfg.mode === 'training') this.hooks.onFrameData(this.recordFrameData('grab', 'grab', 0, Math.round(g.dmg * att.stats.power * att.dmgMul()), att));
     }
 
@@ -319,6 +324,7 @@
         this.fx.push({ type: 'streak', x: p.x, h: p.h, vx: Math.cos(a) * sp + owner.facing * 3, vh: Math.sin(a) * sp, life: rand(8, 16), max: 16, size: rand(2, 4), color: i % 2 ? col2 : col, grav: 0.05, add: true });
       }
       this.rings.push({ kind: 'ring', x: p.x, h: p.h, t: 0, dur: 14, r0: 6, r1: ex ? 74 : 44, color: col2, thick: 5 });
+      if (this.netEmit) this.netEmit('proj', { o: owner.index, x: Math.round(p.x), h: Math.round(p.h), ex: ex ? 1 : 0 });
     }
 
     updateProjectiles(ghostMode) {
@@ -398,6 +404,7 @@
           this.hitstop = Math.max(this.hitstop, 8);
           this.addShake(8, dir);
           this.spawnParrySpark(px, ph, dir);
+          if (this.netEmit) this.netEmit('parry', { x: Math.round(px), h: Math.round(ph), dir: dir });
           this.audio.sfx('sfx-parry');
           const fd = this.recordFrameData(kindForData, 'parry', 14 - remainingRecovery, 0, att);
           if (this.cfg.mode === 'training') this.hooks.onFrameData(fd);
@@ -410,6 +417,7 @@
         att.gainSuper((spec.d.gain || 0) * 0.5); def.gainSuper(2);
         this.hitstop = Math.max(this.hitstop, Math.ceil(spec.d.hitstop * 0.55));
         this.spawnBlockSpark(px, ph, dir);
+        if (this.netEmit) this.netEmit('block', { x: Math.round(px), h: Math.round(ph), dir: dir });
         this.addShake(spec.d.hitstop * 0.5, dir);
         this.audio.sfx('sfx-guard');
         const fd = this.recordFrameData(kindForData, 'block', spec.d.blockstun - remainingRecovery, 0, att);
@@ -432,6 +440,7 @@
       att.gainSuper(spec.d.gain || 0); def.gainSuper(6);
       this.hitstop = Math.max(this.hitstop, spec.d.hitstop);
       this.spawnHitSpark(px, ph, dir, spec);
+      if (this.netEmit) this.netEmit('hit', { x: Math.round(px), h: Math.round(ph), dir: dir, kind: spec.kind, ex: !!spec.ex, proj: !!spec.proj });
       this.addShake(spec.d.hitstop * (spec.ex ? 1.5 : 1), dir);
       this.audio.sfx(spec.d.hitSfx || (spec.kind === 'heavy' ? 'sfx-heavy' : 'sfx-light'));
       att.damageDealt += dmg;
@@ -462,6 +471,7 @@
       this.flashAlpha = 0.9; this.flashColor = '#ffffff';
       this.darkAlpha = 0.42;
       this.audio.voice('vo-ko'); this.audio.sfx('sfx-ko');
+      if (this.netEmit) this.netEmit('ko', {});
       this.hooks.announce(this.i18n.t('combat.ko'), 'ko', 120);
     }
 
@@ -484,7 +494,7 @@
         const w = info.winner;
         this.roundWins[w]++;
         const perfect = this.fighters[w].hp >= this.fighters[w].maxHp;
-        const twoP = this.cfg.mode === 'free' && this.cfg.sub === '2p';
+        const twoP = (this.cfg.mode === 'free' && this.cfg.sub === '2p') || this.cfg.mode === 'online';
         if (this.roundWins[w] >= WINS_NEEDED) {
           this.state = 'matchEnd'; this.stateTimer = 0;
           this.matchInfo = { winner: w, perfect: perfect, score: this.roundWins.slice(), mode: this.cfg.mode, sub: this.cfg.sub };
@@ -511,6 +521,7 @@
       this.slowmo = 26; this.hitstop = 6;
       this.addShake(11, 1);
       this.audio.duck(0.55, 0.5);
+      if (this.netEmit) this.netEmit('super', { o: fighter.index });
       const sx = fighter.x + fighter.facing * 40, sh = 136;
       this.rings.push({ kind: 'ring', x: sx, h: sh, t: 0, dur: 22, r0: 10, r1: 120, color: fighter.color2, thick: 8 });
       for (let i = 0; i < 26; i++) {

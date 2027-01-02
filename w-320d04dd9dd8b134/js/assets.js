@@ -3,11 +3,11 @@
   'use strict';
   const IMAGES = {
     'stage-seoul-rooftop': 'assets/stages/stage-seoul-rooftop.jpg',
-    'portrait-doyun': 'assets/portraits/doyun.jpg?v=1.3',
-    'portrait-ren': 'assets/portraits/ren.jpg?v=1.3',
-    'portrait-arun': 'assets/portraits/arun.jpg?v=1.3',
-    'portrait-rafael': 'assets/portraits/rafael.jpg?v=1.3',
-    'portrait-mikhail': 'assets/portraits/mikhail.jpg?v=1.3'
+    'portrait-doyun': 'assets/portraits/doyun.jpg?v=1.4',
+    'portrait-ren': 'assets/portraits/ren.jpg?v=1.4',
+    'portrait-arun': 'assets/portraits/arun.jpg?v=1.4',
+    'portrait-rafael': 'assets/portraits/rafael.jpg?v=1.4',
+    'portrait-mikhail': 'assets/portraits/mikhail.jpg?v=1.4'
   };
   const AUDIO = {
     'bgm-fight': 'assets/audio/bgm-fight.mp3',
@@ -34,7 +34,7 @@
   };
   const FIGHTERS = ['doyun', 'ren', 'arun', 'rafael', 'mikhail'];
   const POSES = ['idle', 'walk', 'light', 'heavy', 'guard', 'hit', 'special', 'ko'];
-  const ASSET_VER = '1.3';
+  const ASSET_VER = '1.4';
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
