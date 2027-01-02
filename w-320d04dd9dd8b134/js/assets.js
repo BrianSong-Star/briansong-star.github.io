@@ -3,8 +3,11 @@
   'use strict';
   const IMAGES = {
     'stage-seoul-rooftop': 'assets/stages/stage-seoul-rooftop.jpg',
-    'portrait-doyun': 'assets/portraits/doyun.jpg',
-    'portrait-ren': 'assets/portraits/ren.jpg'
+    'portrait-doyun': 'assets/portraits/doyun.jpg?v=1.3',
+    'portrait-ren': 'assets/portraits/ren.jpg?v=1.3',
+    'portrait-arun': 'assets/portraits/arun.jpg?v=1.3',
+    'portrait-rafael': 'assets/portraits/rafael.jpg?v=1.3',
+    'portrait-mikhail': 'assets/portraits/mikhail.jpg?v=1.3'
   };
   const AUDIO = {
     'bgm-fight': 'assets/audio/bgm-fight.mp3',
@@ -29,8 +32,9 @@
     'vo-youlose': 'assets/audio/vo-youlose.mp3',
     'vo-timeover': 'assets/audio/vo-timeover.mp3'
   };
-  const FIGHTERS = ['doyun', 'ren'];
+  const FIGHTERS = ['doyun', 'ren', 'arun', 'rafael', 'mikhail'];
   const POSES = ['idle', 'walk', 'light', 'heavy', 'guard', 'hit', 'special', 'ko'];
+  const ASSET_VER = '1.3';
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -47,7 +51,7 @@
     for (const k of Object.keys(IMAGES)) tasks.push({ key: k, src: IMAGES[k] });
     const manifests = {};
     for (const f of FIGHTERS) {
-      const res = await fetch('assets/sprites/' + f + '.json?v=1.1');
+      const res = await fetch('assets/sprites/' + f + '.json?v=' + ASSET_VER);
       if (!res.ok) throw new Error('sprite manifest failed: ' + f);
       manifests[f] = await res.json();
       for (const p of POSES) tasks.push({ key: 'sp:' + f + ':' + p, src: manifests[f].poses[p].file });

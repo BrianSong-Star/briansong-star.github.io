@@ -267,7 +267,7 @@
 
     /* ---------------- grab / throw (잡기·메치기) with synchronised positions ---------------- */
     applyGrab(att, def) {
-      const g = ATTACKS.grab;
+      const g = att.attacks.grab;
       att.connected = true;
       att.state = 'throw'; att.throwFrame = 0; att.throwTarget = def; att.stateFrame = 0; att.atk = null;
       def.state = 'thrown'; def.throwFrame = 0; def.thrownBy = att; def.stateFrame = 0;
@@ -277,11 +277,11 @@
       att.gainSuper(3);
       this.audio.sfx('sfx-grab');
       this.rings.push({ kind: 'ring', x: def.x, h: 120, t: 0, dur: 10, r0: 8, r1: 46, color: '#ffe36b', thick: 4 });
-      if (this.cfg.mode === 'training') this.hooks.onFrameData(this.recordFrameData('grab', 'grab', 0, Math.round(ATTACKS.grab.dmg * att.stats.power * att.dmgMul())));
+      if (this.cfg.mode === 'training') this.hooks.onFrameData(this.recordFrameData('grab', 'grab', 0, Math.round(g.dmg * att.stats.power * att.dmgMul()), att));
     }
 
     throwImpact(att, def) {
-      const g = ATTACKS.grab;
+      const g = att.attacks.grab;
       const dmg = Math.round(g.dmg * att.stats.power * att.dmgMul() * (def.stats.defense ? (2 - def.stats.defense) : 1));
       def.hp = Math.max(this.cfg.mode === 'training' ? 1 : 0, def.hp - dmg);
       def.state = 'hitstun'; def.stun = g.hitstun; def.vx = att.facing * g.push; def.vy = 8.4; def.y = 0.01; def.facing = -att.facing;
@@ -294,21 +294,22 @@
       this.spawnHitSpark(def.x, 150, att.facing, { kind: 'heavy', ex: false });
       this.addDust(def.x, 10, 'ko');
       this.audio.sfx('sfx-heavy');
-      const fd = this.recordFrameData('grab', 'hit', 30, dmg);
+      const fd = this.recordFrameData('grab', 'hit', 30, dmg, att);
       if (this.cfg.mode === 'training') this.hooks.onFrameData(fd);
       this.checkKO(def, att, dmg);
     }
 
     spawnProjectile(owner) {
       const ex = owner.ex, power = owner.atkPowerMul;
-      const base = 74 * owner.stats.power * owner.dmgMul();
+      const sp = owner.attacks.special;
+      const prof = ex ? sp.prof.ex : sp.prof.normal;
+      const base = (prof.baseDmg || 74) * owner.stats.power * owner.dmgMul();
       const p = {
-        owner: owner, x: owner.x + owner.facing * 66, h: 146, vx: owner.facing * (ex ? 13.5 : 10.8),
-        r: ex ? 32 : 21, ex: ex, power: power, t: 0, dead: false,
-        dmg: ex ? Math.round(100 * owner.stats.power * owner.dmgMul()) : Math.round(base * power),
-        chip: ex ? 24 : Math.round(11 * power),
-        d: ex ? { hitstun: 26, blockstun: 15, push: 14, hitstop: 9, gain: 0, hitSfx: 'sfx-heavy', zone: 'torso' }
-              : { hitstun: 20, blockstun: 12, push: 9.5, hitstop: 6, gain: 0, hitSfx: 'sfx-heavy', zone: 'torso' }
+        owner: owner, x: owner.x + owner.facing * 66, h: prof.h, vx: owner.facing * prof.speed,
+        r: prof.r, ex: ex, power: power, t: 0, dead: false, range: prof.range || 99999, spawnX: owner.x,
+        dmg: Math.round(base * power * (prof.dmgMul || 1)),
+        chip: ex ? Math.round(prof.chip) : Math.round(11 * power * (prof.chipMul || 1)),
+        d: { hitstun: prof.hitstun, blockstun: prof.blockstun, push: prof.push, hitstop: prof.hitstop, gain: 0, hitSfx: 'sfx-heavy', zone: 'torso' }
       };
       this.projectiles.push(p);
       this.audio.sfx('sfx-special');
@@ -324,7 +325,7 @@
       for (const p of this.projectiles) {
         if (p.dead) continue;
         p.t++; p.x += p.vx;
-        if (p.x < -80 || p.x > this.worldW + 80 || p.t > 320) { p.dead = true; continue; }
+        if (p.x < -80 || p.x > this.worldW + 80 || p.t > 320 || Math.abs(p.x - (p.spawnX || 0)) > p.range) { p.dead = true; continue; }
         if (p.t % 2 === 0) {
           const col = p.owner.color, col2 = p.owner.color2;
           this.fx.push({ type: 'dot', x: p.x - p.vx * 0.6 + rand(-p.r * 0.4, p.r * 0.4), h: p.h + rand(-p.r * 0.5, p.r * 0.5), vx: -p.vx * 0.08 + rand(-0.6, 0.6), vh: rand(-0.4, 1.0), life: rand(8, 16), max: 16, size: rand(2.2, 5), color: Math.random() < 0.5 ? col : col2, grav: -0.02, add: true });
@@ -358,11 +359,12 @@
       this.projectiles = this.projectiles.filter(p => !p.dead);
     }
 
-    recordFrameData(kind, result, advantage, dmg) {
+    recordFrameData(kind, result, advantage, dmg, att) {
+      const tbl = (att && att.attacks) ? att.attacks : ATTACKS;
       let d, startup, active, recovery;
-      if (kind === 'grab') { d = ATTACKS.grab; startup = d.startup; active = d.active; recovery = d.recovery; }
-      else if (kind === 'special') { d = ATTACKS.special; startup = d.startup; active = 0; recovery = d.recovery; }
-      else { d = ATTACKS[kind]; startup = d.startup; active = d.active; recovery = d.recovery; }
+      if (kind === 'grab') { d = tbl.grab; startup = d.startup; active = d.active; recovery = d.recovery; }
+      else if (kind === 'special') { d = tbl.special; startup = (att && att.ex) ? d.startupEX : d.startup; active = 0; recovery = d.recovery; }
+      else { d = tbl[kind]; startup = d.startup; active = d.active; recovery = d.recovery; }
       const fd = {
         kind: kind, result: result, startup: startup, active: active, recovery: recovery, total: startup + active + recovery,
         advantage: advantage, dmg: dmg, frame: this.frame,
@@ -380,9 +382,10 @@
       att.connected = true;
       const zone = spec.zone || 'torso';
       const kindForData = spec.kind === 'special' ? 'special' : spec.kind;
+      const attA = att.attacks;
       let remainingRecovery;
-      if (att.state === 'attack' && att.atk && att.atk !== 'special') { const dd = ATTACKS[att.atk]; remainingRecovery = Math.max(0, dd.startup + dd.active + dd.recovery - att.atkFrame); }
-      else if (att.state === 'attack' && att.atk === 'special') { remainingRecovery = Math.max(0, (att.ex ? ATTACKS.special.startupEX : ATTACKS.special.startup) + ATTACKS.special.recovery - att.atkFrame); }
+      if (att.state === 'attack' && att.atk && att.atk !== 'special') { const dd = attA[att.atk]; remainingRecovery = Math.max(0, dd.startup + dd.active + dd.recovery - att.atkFrame); }
+      else if (att.state === 'attack' && att.atk === 'special') { remainingRecovery = Math.max(0, (att.ex ? attA.special.startupEX : attA.special.startup) + attA.special.recovery - att.atkFrame); }
       else remainingRecovery = 4;
 
       if (blocking) {
@@ -396,19 +399,20 @@
           this.addShake(8, dir);
           this.spawnParrySpark(px, ph, dir);
           this.audio.sfx('sfx-parry');
-          const fd = this.recordFrameData(kindForData, 'parry', 14 - remainingRecovery, 0);
+          const fd = this.recordFrameData(kindForData, 'parry', 14 - remainingRecovery, 0, att);
           if (this.cfg.mode === 'training') this.hooks.onFrameData(fd);
           return;
         }
-        if (spec.chip) def.hp = Math.max(this.cfg.mode === 'training' ? 1 : 0, def.hp - Math.round(spec.chip));
-        if (def.stamina > 0) def.stamina = Math.max(0, def.stamina - 6);
-        def.state = 'blockstun'; def.blockstun = spec.d.blockstun; def.vx = dir * spec.d.push * 0.55; def.guarding = true; def.stateFrame = 0;
+        const gd = attA.guard || { chipMul: 1, staminaCost: 6, pushMul: 1 };
+        if (spec.chip) def.hp = Math.max(this.cfg.mode === 'training' ? 1 : 0, def.hp - Math.round(spec.chip * gd.chipMul));
+        if (def.stamina > 0) def.stamina = Math.max(0, def.stamina - gd.staminaCost);
+        def.state = 'blockstun'; def.blockstun = spec.d.blockstun; def.vx = dir * spec.d.push * 0.55 * gd.pushMul; def.guarding = true; def.stateFrame = 0;
         att.gainSuper((spec.d.gain || 0) * 0.5); def.gainSuper(2);
         this.hitstop = Math.max(this.hitstop, Math.ceil(spec.d.hitstop * 0.55));
         this.spawnBlockSpark(px, ph, dir);
         this.addShake(spec.d.hitstop * 0.5, dir);
         this.audio.sfx('sfx-guard');
-        const fd = this.recordFrameData(kindForData, 'block', spec.d.blockstun - remainingRecovery, 0);
+        const fd = this.recordFrameData(kindForData, 'block', spec.d.blockstun - remainingRecovery, 0, att);
         if (this.cfg.mode === 'training') this.hooks.onFrameData(fd);
         this.checkKO(def, att, 0);
         return;
@@ -432,7 +436,7 @@
       this.audio.sfx(spec.d.hitSfx || (spec.kind === 'heavy' ? 'sfx-heavy' : 'sfx-light'));
       att.damageDealt += dmg;
       if (att.comboCount >= 2 && this.hooks.onCombo) this.hooks.onCombo(att.index, att.comboCount);
-      const fd = this.recordFrameData(kindForData, 'hit', spec.d.hitstun - remainingRecovery, dmg);
+      const fd = this.recordFrameData(kindForData, 'hit', spec.d.hitstun - remainingRecovery, dmg, att);
       if (this.cfg.mode === 'training') this.hooks.onFrameData(fd);
       this.checkKO(def, att, dmg);
     }

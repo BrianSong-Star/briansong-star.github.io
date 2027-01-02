@@ -32,6 +32,74 @@
     dodge: { frames: 18, invulnFrom: 2, invulnTo: 12, stamina: 20 }
   };
 
+  /* ---------------- v1.3 per-character combat styles ----------------
+   * Each new fighter refines the shared frame table (startup / recovery / damage / projectile profile)
+   * while keeping the v1.2 fair special rules untouched: 50% meter minimum, 100% = EX, 50f cooldown,
+   * 22 stamina. doyun & ren map to the base table exactly (empty style).
+   */
+  const SPECIAL_BASE = {
+    normal: { speed: 10.8, range: 99999, r: 21, baseDmg: 74, dmgMul: 1, chipMul: 1, hitstun: 20, blockstun: 12, push: 9.5, hitstop: 6, h: 146 },
+    ex:     { speed: 13.5, range: 99999, r: 32, baseDmg: 100, dmgMul: 1, chip: 24, hitstun: 26, blockstun: 15, push: 14, hitstop: 9, h: 146 }
+  };
+  const STYLES = {
+    doyun: {}, ren: {},
+    // 아룬 · 무에타이: 빠른 약·강타(로우킥/엘보), 근·중거리 고데미지 단거리 필살기(타이거 니·스피닝 엘보), 잡기는 약함
+    arun: {
+      label: { ko: '무에타이 — 타이거 니 · 스피닝 엘보', en: 'Muay Thai — Tiger Knee · Spinning Elbow' },
+      light: { startup: 3, recovery: 8, dmgMul: 1.0 },
+      heavy: { startup: 8, recovery: 19, dmgMul: 1.06 },
+      grab: { recovery: 20, dmg: 70 },
+      special: {
+        startup: 11, startupEX: 9, recovery: 26,
+        normal: { speed: 15.0, range: 290, r: 23, baseDmg: 74, dmgMul: 1.12, chipMul: 1.1, hitstun: 22, blockstun: 13, push: 9.5, hitstop: 7, h: 132 },
+        ex: { speed: 18.5, range: 340, r: 35, baseDmg: 100, dmgMul: 1.12, chip: 28, hitstun: 28, blockstun: 16, push: 14, hitstop: 10, h: 132 }
+      }
+    },
+    // 하파엘 코스타 · BJJ: 약한 타격 대신 빠른 잡기 진입(발동 3f·긴 리치·적은 후딜), 저자세 파워 슬램·관절기 필살기
+    rafael: {
+      label: { ko: 'BJJ — 파워 슬램 · 관절기', en: 'BJJ — Power Slam · Joint Lock' },
+      light: { dmgMul: 0.9 },
+      heavy: { dmgMul: 0.88 },
+      grab: { startup: 3, active: 5, recovery: 12, impactFrame: 11, total: 30, dmg: 84, box: { x0: 4, x1: 100, h0: 0, h1: 212 } },
+      special: {
+        startup: 11, startupEX: 9, recovery: 25,
+        normal: { speed: 12.5, range: 420, r: 22, baseDmg: 74, dmgMul: 0.97, chipMul: 0.9, hitstun: 26, blockstun: 13, push: 12, hitstop: 8, h: 96 },
+        ex: { speed: 15.5, range: 480, r: 34, baseDmg: 100, dmgMul: 1.0, chip: 26, hitstun: 30, blockstun: 16, push: 16, hitstop: 10, h: 96 }
+      }
+    },
+    // 미하일 볼코프 · 컴뱃삼보: 높은 체력·묵직한 타격(발동 느림·데미지↑)·강한 잡기, 단단한 가드(칩뎀/스태미나 소모↓),
+    // 크고 느린 슈퍼 스플렉스·메가 스트라이크 필살기
+    mikhail: {
+      label: { ko: '컴뱃삼보 — 슈퍼 스플렉스 · 메가 스트라이크', en: 'Combat Sambo — Superplex · Mega Strike' },
+      light: { startup: 5, recovery: 10, dmgMul: 1.05 },
+      heavy: { startup: 11, recovery: 21, dmgMul: 1.15 },
+      grab: { dmg: 87 },
+      guard: { chipMul: 0.5, staminaCost: 4, pushMul: 0.8 },
+      special: {
+        startup: 12, startupEX: 10, recovery: 30,
+        normal: { speed: 8.6, range: 520, r: 28, baseDmg: 74, dmgMul: 1.18, chipMul: 1.2, hitstun: 24, blockstun: 14, push: 12, hitstop: 8, h: 146 },
+        ex: { speed: 11.0, range: 560, r: 42, baseDmg: 100, dmgMul: 1.22, chip: 30, hitstun: 30, blockstun: 17, push: 16, hitstop: 11, h: 146 }
+      }
+    }
+  };
+
+  function buildAttacks(key) {
+    const st = STYLES[key] || {};
+    const out = JSON.parse(JSON.stringify(ATTACKS));
+    for (const nm of ['light', 'heavy', 'grab']) if (st[nm]) Object.assign(out[nm], st[nm]);
+    if (st.special) {
+      for (const f of ['startup', 'startupEX', 'recovery', 'stamina', 'cost', 'costEX', 'cooldown']) {
+        if (st.special[f] != null) out.special[f] = st.special[f];
+      }
+    }
+    out.special.prof = {
+      normal: Object.assign({}, SPECIAL_BASE.normal, (st.special && st.special.normal) || {}),
+      ex: Object.assign({}, SPECIAL_BASE.ex, (st.special && st.special.ex) || {})
+    };
+    out.guard = Object.assign({ chipMul: 1, staminaCost: 6, pushMul: 1 }, st.guard || {});
+    return out;
+  }
+
   const ZONES = ['head', 'torso', 'lArm', 'rArm', 'lLeg', 'rLeg'];
   const X_MIN = 46;
 
@@ -42,6 +110,9 @@
       this.combatant = combatant; this.index = index; this.game = game;
       this.id = combatant.visual;               // sprite/portrait slot
       this.key = combatant.key || combatant.visual;
+      this.styleKey = this.key;
+      this.attacks = buildAttacks(this.key);    // v1.3 per-character frame data / projectile / guard profile
+      this.styleLabel = (STYLES[this.key] && STYLES[this.key].label) || null;
       this.stats = combatant.stats;
       this.color = combatant.colors.primary; this.color2 = combatant.colors.accent; this.colorDeep = combatant.colors.deep;
       this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.jumpVx = 0; this.facing = 1;
@@ -114,12 +185,13 @@
 
     /** absolute hitbox of the current active attack, or null */
     activeHitbox() {
+      const A = this.attacks;
       if (this.state === 'attack' && this.atk && this.atk !== 'special') {
-        const d = ATTACKS[this.atk];
+        const d = A[this.atk];
         if (this.atkFrame > d.startup && this.atkFrame <= d.startup + d.active && !this.hitDone) return this.absBox(d.box);
       }
       if (this.state === 'grab' && !this.hitDone) {
-        const g = ATTACKS.grab;
+        const g = A.grab;
         if (this.grabFrame > g.startup && this.grabFrame <= g.startup + g.active) return this.absBox(g.box);
       }
       if (this.state === 'jump' && this.airAttackUsed && !this.airHitDone) {
@@ -135,15 +207,16 @@
       return { x0: x0, x1: x1, h0: this.y + b.h0, h1: this.y + b.h1 };
     }
     currentAttackMeta() {
+      const A = this.attacks;
       if (this.state === 'attack' && this.atk !== 'special') {
-        const d = ATTACKS[this.atk];
-        const base = this.atk === 'light' ? 40 : 94;
+        const d = A[this.atk];
+        const base = (this.atk === 'light' ? 40 : 94) * (d.dmgMul || 1);
         const zone = d.zones[this.zoneIdx % d.zones.length];
         return { kind: this.atk, d: d, dmg: Math.round(base * this.stats.power * this.dmgMul()), zone: zone };
       }
       if (this.state === 'grab') {
-        const g = ATTACKS.grab;
-        return { kind: 'grab', d: g, dmg: Math.round(76 * this.stats.power * this.dmgMul()), zone: 'torso', grab: true };
+        const g = A.grab;
+        return { kind: 'grab', d: g, dmg: Math.round(g.dmg * this.stats.power * this.dmgMul()), zone: 'torso', grab: true };
       }
       if (this.state === 'jump' && this.airAttackUsed) {
         const d = ATTACKS.air;
@@ -183,7 +256,7 @@
       // v1.2 special gate (fair for player and CPU): 50% meter (100% = EX), enough stamina, cooldown clear.
       // A press that cannot fire is consumed (never buffered, zero stamina spent) and reported for UI feedback.
       if (pressed.special) {
-        const sd = ATTACKS.special;
+        const sd = this.attacks.special;
         const deny = this.super < sd.cost ? 'meter' : (this.specialCd > 0 ? 'cooldown' : (this.stamina < sd.stamina ? 'stamina' : null));
         if (deny) {
           pressed.special = false;
@@ -246,7 +319,7 @@
     }
 
     startAttack(name, game) {
-      const d = ATTACKS[name];
+      const d = this.attacks[name];
       if (d.stamina && this.stamina < d.stamina) { this.consumeBuffer(); return false; }
       if (d.stamina) this.stamina -= d.stamina;
       this.state = 'attack'; this.atk = name; this.atkFrame = 0; this.hitDone = false; this.connected = false; this.stateFrame = 0;
@@ -258,7 +331,7 @@
     }
 
     startSpecial(game) {
-      const d = ATTACKS.special;
+      const d = this.attacks.special;
       // No free 0% special anymore (v1.2): 50 meter minimum, 100 = EX (uses the full bar).
       if (this.specialCd > 0 || this.super < d.cost) { this.consumeBuffer(); return false; }
       if (this.stamina < d.stamina) { this.consumeBuffer(); return false; }
@@ -276,7 +349,7 @@
     }
 
     startGrab(game) {
-      const g = ATTACKS.grab;
+      const g = this.attacks.grab;
       if (this.stamina < g.stamina) { this.consumeBuffer(); return false; }
       this.stamina -= g.stamina;
       this.state = 'grab'; this.grabFrame = 0; this.hitDone = false; this.stateFrame = 0;
@@ -299,7 +372,7 @@
 
     updateAttack(buf, game) {
       this.atkFrame++;
-      const d = ATTACKS[this.atk];
+      const d = this.attacks[this.atk];
       if (this.atk === 'special') {
         const startup = this.ex ? d.startupEX : d.startup;
         if (this.atkFrame === startup && !this.spawned) { this.spawned = true; game.spawnProjectile(this); }
@@ -319,14 +392,14 @@
 
     updateGrab(buf, game) {
       this.grabFrame++;
-      const g = ATTACKS.grab;
+      const g = this.attacks.grab;
       const total = g.startup + g.active + g.recovery;
       if (this.grabFrame >= total) { this.state = 'idle'; this.stateFrame = 0; this.hitDone = false; }
     }
 
     updateThrow(game) {
       this.throwFrame++;
-      const g = ATTACKS.grab;
+      const g = this.attacks.grab;
       const t = this.throwTarget;
       if (t) {
         // synchronised positions while the grab is held (Article 12): victim locked in front of thrower
@@ -480,7 +553,7 @@
 
       // Special: soft plasma glow at the palms/blast tip so the feathered sprite edge melts into the projectile
       if (this.state === 'attack' && this.atk === 'special') {
-        const sd = ATTACKS.special; const startup = this.ex ? sd.startupEX : sd.startup;
+        const sd = this.attacks.special; const startup = this.ex ? sd.startupEX : sd.startup;
         const k = Math.max(0, Math.min(1, this.atkFrame / startup));
         const fade = this.atkFrame <= startup ? 1 : Math.max(0, 1 - (this.atkFrame - startup) / 12);
         if (fade > 0) {
@@ -500,5 +573,7 @@
   window.WM = window.WM || {};
   window.WM.Fighter = Fighter;
   window.WM.ATTACKS = ATTACKS;
+  window.WM.STYLES = STYLES;
+  window.WM.buildAttacks = buildAttacks;
   window.WM.ZONES = ZONES;
 })();

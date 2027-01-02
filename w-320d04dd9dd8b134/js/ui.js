@@ -154,13 +154,16 @@
       const card = (key, sel, badge) => {
         const c = cmb[key];
         const stat = c.status;
-        return `<button class="fcard${sel ? ' sel' : ''}" data-fkey="${this.esc(key)}" type="button">
+        const sty = window.WM.STYLES && window.WM.STYLES[key];
+        const tip = sty && sty.label ? this.pick(sty.label) : '';
+        const artShort = this.pick(c.primaryArt).replace(/\s*\(.*?\)\s*/g, ' ').trim();
+        return `<button class="fcard${sel ? ' sel' : ''}" data-fkey="${this.esc(key)}" type="button"${tip ? ` title="${this.esc(tip)}"` : ''}>
           <img src="${c.portrait}" alt="">
           <span class="shade"></span>
           ${sel ? `<span class="badge">${badge}</span>` : ''}
-          <span class="status">${stat === 'CUSTOM' ? t('combat.customTag') : stat}</span>
+          <span class="status${stat === 'PLAYABLE' ? ' play' : ''}">${stat === 'CUSTOM' ? t('combat.customTag') : stat}</span>
           <span class="info"><span class="nm">${this.esc(this.pick(c.names))}</span>
-            <span class="sub">${this.esc(this.pick(c.primaryArt))}</span>
+            <span class="sub">${this.esc(artShort)}</span>
             <span class="statline"><span>❤${c.stats.hp}</span><span>⚔${c.stats.power}</span><span>⚡${c.stats.speed}</span></span></span>
         </button>`;
       };
@@ -181,7 +184,8 @@
         .map(([id, k]) => `<button data-ai="${id}" class="${f.aiArchetype === id ? 'on' : ''}" type="button">${t(k)}</button>`).join('');
       const p1Keys = keys;
       const p2Keys = keys;
-      const lockedRow = `<div class="fcards" style="margin-top:4px">${lockedKeys.map(lockedCard).join('')}</div>`;
+      const lockedRow = lockedKeys.length ? `<div class="fcards locked-row" style="margin-top:4px">${lockedKeys.map(lockedCard).join('')}</div>` : '';
+      const rosterN = keys.filter(k => !String(k).startsWith('custom:')).length;
       const p = this.panel('fight');
       p.innerHTML = `
         <div class="fight-grid">
@@ -190,7 +194,7 @@
             <div class="fcards" id="p1Cards">${p1Keys.map(k => card(k, f.p1 === k, 'P1')).join('')}</div>
             <div class="label" style="margin-top:5px">${t('fight.p2')}${f.mode === 'free2p' ? ' (2P)' : ''}</div>
             <div class="fcards" id="p2Cards">${p2Keys.map(k => card(k, f.p2 === k, f.mode === 'free2p' ? 'P2' : 'CPU')).join('')}</div>
-            <div class="tiny" style="margin-top:4px">DATA_READY · v0.2 예정 (스프라이트·스토리 미제작)</div>
+            <div class="tiny roster-note" style="margin-top:4px">${t('fight.rosterNote', { n: rosterN })}</div>
             ${lockedRow}
           </div>
           <div class="card setup-col">
@@ -213,7 +217,10 @@
       this.updateFightNote();
       p.querySelectorAll('#p1Cards .fcard').forEach(b => b.addEventListener('click', () => {
         this.fight.p1 = b.dataset.fkey;
-        if (this.fight.p2 === this.fight.p1) this.fight.p2 = this.fight.p1 === 'doyun' ? 'ren' : 'doyun';
+        if (this.fight.p2 === this.fight.p1) {
+          const pool = keys.filter(k => k !== this.fight.p1);
+          this.fight.p2 = pool.length ? pool[0] : this.fight.p1;
+        }
         this.audio.sfx('sfx-ui'); this.renderFight();
       }));
       p.querySelectorAll('#p2Cards .fcard').forEach(b => b.addEventListener('click', () => {
@@ -241,8 +248,9 @@
     startFromHub() {
       const f = this.fight;
       if (f.mode === 'arcade') {
-        const opp = f.p1 === 'doyun' ? 'ren' : (f.p1 === 'ren' ? 'doyun' : (f.p2 === 'doyun' ? 'ren' : 'doyun'));
-        this.arcade = { idx: 0, p1: f.p1, bouts: ARCADE_BOUTS.map((b, i) => Object.assign({ p2: opp }, b)) };
+        const others = Object.keys(this.game.combatants).filter(k => this.game.combatants[k].status === 'PLAYABLE' && k !== f.p1);
+        const pool = others.length ? others : (['doyun', 'ren'].filter(k => k !== f.p1));
+        this.arcade = { idx: 0, p1: f.p1, bouts: ARCADE_BOUTS.map((b, i) => Object.assign({ p2: pool[i % pool.length] }, b)) };
         this.startArcadeBout(0);
         return;
       }
@@ -1255,7 +1263,7 @@
         const f = this.store.data.customFighters.find(x => x.id === id);
         return (f && f.primaryArt) || 'taekwondo';
       }
-      return combatant.id === 'ren' ? 'kyokushin' : 'taekwondo';
+      return ({ doyun: 'taekwondo', ren: 'kyokushin', arun: 'muaythai', rafael: 'bjj', mikhail: 'sambo' })[combatant.id] || 'taekwondo';
     }
     renderResult() {
       const info = this.lastResult; if (!info) return;
