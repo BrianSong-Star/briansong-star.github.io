@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v1.4">
+<meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v1.5">
 <title>WORLD MARTIAL ARTS : LEGACY</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=1.4">
+<link rel="stylesheet" href="css/style.css?v=1.5">
 </head>
 <body>
 <div id="app">
@@ -23,7 +23,7 @@
       <header class="hub-top">
         <div class="brand">
           <span class="b1">WORLD MARTIAL ARTS</span><span class="b2">LEGACY</span>
-          <span class="bver">v1.4</span>
+          <span class="bver">v1.5</span>
         </div>
         <nav id="tabs" class="tabs" aria-label="tabs">
           <button class="tab on" data-tab="fight" type="button" data-i18n="tabs.fight">대전</button>
@@ -34,6 +34,7 @@
           <button class="tab" data-tab="relations" type="button" data-i18n="tabs.relations">관계</button>
         </nav>
         <div class="hub-tools">
+          <button id="shopBtn" class="chip shop-btn" type="button" data-i18n-aria="shop.btn" aria-label="상점"><span class="sb-ico" aria-hidden="true">🛒</span><span class="sb-lbl" data-i18n="shop.btn">상점</span><span id="hubCoins" class="sb-coins">🪙0</span></button>
           <span id="hubWallet" class="wallet">₩0</span>
           <button id="langBtn" class="chip" type="button" data-i18n="common.lang">한 / EN</button>
           <button id="muteBtn" class="chip icon" type="button" data-i18n-aria="common.mute" aria-label="mute">
@@ -51,7 +52,9 @@
       </main>
       <footer class="hub-foot">
         <span class="foot-keys" id="footKeys" data-i18n="fight.keys1"></span>
-        <span class="foot-note" data-i18n="common.footnote"></span>
+        <!-- v1.5 non-intrusive ad slot: menu bottom safe-margin banner placeholder (sandbox · hidden when remove_ads is owned) -->
+        <span id="adBanner" class="ad-slot" role="note"><b class="ad-tag">AD</b><span data-i18n="shop.bannerSlot">배너 광고 슬롯 · 샌드박스</span></span>
+        <span class="foot-note hidden" id="hubFootNote" data-i18n="common.footnote"></span>
       </footer>
     </div>
   </div>
@@ -172,8 +175,11 @@
         <button id="rematchBtn" class="btn-primary" type="button" data-i18n="combat.rematch">재대결</button>
         <button id="nextBoutBtn" class="btn-primary hidden" type="button" data-i18n="combat.nextBout">다음 상대</button>
         <button id="continueBtn" class="btn-primary hidden" type="button" data-i18n="combat.storyContinue">스토리 계속</button>
+        <button id="rewardContinueBtn" class="btn-ghost hidden" type="button" data-i18n="shop.rewardedContinue">📺 광고 보고 이어하기</button>
         <button id="toHubBtn" class="btn-ghost" type="button" data-i18n="combat.toHub">메뉴로</button>
       </div>
+      <!-- v1.5 non-intrusive ad slot: result screen bottom safe-margin banner placeholder (sandbox · never during combat) -->
+      <div id="resAdSlot" class="ad-slot res-ad-slot" role="note"><b class="ad-tag">AD</b><span data-i18n="shop.bannerSlot">배너 광고 슬롯 · 샌드박스</span></div>
     </div>
   </div>
 
@@ -207,6 +213,47 @@
     </div>
   </div>
 
+  <!-- ===================== v1.5 Shop modal (non-P2W unlocks · sandbox test mode) ===================== -->
+  <div id="shop" class="overlay shop-overlay hidden" role="dialog" aria-modal="true" aria-label="Shop">
+    <div class="shop-card" id="shopCard">
+      <div class="shop-head">
+        <span class="label shop-title" data-i18n="shop.title">🛒 상점</span>
+        <span id="shopSandbox" class="sandbox-badge" data-i18n="shop.sandboxBadge">⚠ 샌드박스 · 테스트 모드</span>
+        <span id="shopCoins" class="shop-coins">🪙 0</span>
+        <button id="shopClose" class="chip shop-close" type="button" data-i18n="common.close">닫기</button>
+      </div>
+      <div id="shopBody" class="shop-body"></div>
+      <div class="shop-foot">
+        <span id="shopSandboxNote" class="tiny shop-sandbox-note"></span>
+        <button id="shopTestToggle" class="chip shop-test-toggle" type="button" data-shop-act="toggle-test"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sandbox test-purchase confirm (no real charge) -->
+  <div id="sandboxConfirm" class="overlay shop-sub-overlay hidden" role="dialog" aria-modal="true" aria-label="Sandbox purchase">
+    <div class="sandbox-card">
+      <div class="sandbox-title" id="sandboxConfirmTitle"></div>
+      <div class="sandbox-body" id="sandboxConfirmBody"></div>
+      <div class="sandbox-btns">
+        <button id="sandboxConfirmOk" class="btn-primary" type="button"></button>
+        <button id="sandboxConfirmCancel" class="btn-ghost" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sandbox rewarded-ad simulator (no real ad) -->
+  <div id="sandboxAd" class="overlay shop-sub-overlay hidden" role="dialog" aria-modal="true" aria-label="Sandbox ad">
+    <div class="sandbox-card ad-card">
+      <div class="sandbox-title" id="sandboxAdTitle"></div>
+      <div class="sandbox-body" id="sandboxAdBody"></div>
+      <div class="ad-progress"><i id="sandboxAdBar"></i></div>
+      <div class="sandbox-btns">
+        <button id="sandboxAdClaim" class="btn gold" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== Loading ===================== -->
   <div id="loading" class="loading">
     <div class="load-title">WORLD MARTIAL ARTS <span>LEGACY</span></div>
@@ -215,17 +262,18 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=1.4"></script>
-<script src="js/assets.js?v=1.4"></script>
-<script src="js/audio.js?v=1.4"></script>
-<script src="js/input-adapter.js?v=1.4"></script>
-<script src="js/fighter.js?v=1.4"></script>
-<script src="js/ai.js?v=1.4"></script>
-<script src="js/game.js?v=1.4"></script>
-<script src="js/state.js?v=1.4"></script>
-<script src="vendor/peerjs.min.js?v=1.4"></script>
-<script src="js/netplay.js?v=1.4"></script>
-<script src="js/ui.js?v=1.4"></script>
-<script src="js/main.js?v=1.4"></script>
+<script src="js/i18n.js?v=1.5"></script>
+<script src="js/assets.js?v=1.5"></script>
+<script src="js/audio.js?v=1.5"></script>
+<script src="js/input-adapter.js?v=1.5"></script>
+<script src="js/fighter.js?v=1.5"></script>
+<script src="js/ai.js?v=1.5"></script>
+<script src="js/game.js?v=1.5"></script>
+<script src="js/state.js?v=1.5"></script>
+<script src="js/monetization.js?v=1.5"></script>
+<script src="vendor/peerjs.min.js?v=1.5"></script>
+<script src="js/netplay.js?v=1.5"></script>
+<script src="js/ui.js?v=1.5"></script>
+<script src="js/main.js?v=1.5"></script>
 </body>
 </html>
