@@ -279,7 +279,7 @@ body.in-match.touch-on .touch { display: block; }
 .title-foot { flex: none; font-size: clamp(8px, calc(var(--u) * 2), 11px); color: rgba(255,255,255,.6); text-align: center; line-height: 1.25; min-height: 12px; }
 .hint-touch { display: none; }
 body.touch-on .hint-keys { display: none; }
-body.touch-on.mode-2p .hint-touch { display: block; }
+body.touch-on .hint-touch { display: block; }
 
 /* ================= Result overlay ================= */
 .overlay { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,4,10,.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
