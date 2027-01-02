@@ -11,7 +11,8 @@
     "delete": "Delete",
     "on": "ON",
     "off": "OFF",
-    "rotateHint": "Rotate to landscape for more room",
+    "rotateHint": "Please rotate to landscape! (On iPhone, also check the screen orientation lock in Control Center)",
+    "rotatePlay": "Play in portrait",
     "footnote": "Canvas-2D override · v0.1 vertical slice · 0 KRW extra cost",
     "lang": "한 / EN"
   },

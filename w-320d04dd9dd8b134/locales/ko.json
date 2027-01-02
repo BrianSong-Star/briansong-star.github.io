@@ -11,7 +11,8 @@
     "delete": "삭제",
     "on": "켜짐",
     "off": "꺼짐",
-    "rotateHint": "가로로 돌리면 더 넓게 보여요",
+    "rotateHint": "가로로 돌려 주세요! (아이폰 제어센터의 화면 방향 잠금도 확인)",
+    "rotatePlay": "이대로 플레이",
     "footnote": "2D Canvas 2D 오버라이드 · v0.1 수직 슬라이스 · 추가 비용 0원",
     "lang": "한 / EN"
   },
