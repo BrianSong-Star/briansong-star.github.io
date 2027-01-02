@@ -37,6 +37,8 @@
       this.parallaxX = 0;
       this._rainStage = null;
       this.ready = false;
+      this.paused = false;      // v1.4 — set while the MOVE LIST overlay is open mid-match
+      this.tutorial = null;     // v1.4 — IF.Tutorial controller (assigned by UI)
     }
 
     setAssets(img, sprites) {
@@ -150,8 +152,20 @@
       this.hooks.roundReset();
     }
 
+    /* ------------------------------------------------------------ v1.4 tutorial */
+    /** Start the 10-second hands-on tutorial: a dummy opponent (no AI) driven by IF.Tutorial. */
+    startTutorial() {
+      this.setupFighters();
+      this.fighters[1].controlType = 'tutorial'; this.fighters[1].ai = null;
+      this.round = 1; this.roundWins = [0, 0]; this.matchInfo = null;
+      this.startRound();
+      this.timerFrames = ROUND_TIME * 60 * 10; // tutorial timer never runs out (HUD shows ∞)
+      this.paused = false;
+    }
+
     /* ------------------------------------------------------------ simulation */
     step() {
+      if (this.paused) return; // v1.4 — MOVE LIST overlay opened mid-match freezes the fight
       this.frame++;
       this.t += 1 / 60;
       if (this.state === 'menu') { this.updateFx(); return; }
@@ -170,6 +184,8 @@
       let snaps = this.adapter ? this.adapter.poll(this.frame) : [IF.emptySnap(), IF.emptySnap()];
       const inputs = [snaps[0], snaps[1]];
       if (this.fighters[1].controlType === 'ai') inputs[1] = this.fighters[1].ai.poll(this.frame, this);
+      const tutOn = !!(this.tutorial && this.tutorial.active);
+      if (tutOn) inputs[1] = this.tutorial.dummyInput(this.frame);
       const active = this.state === 'fight';
 
       for (let i = 0; i < 2; i++) {
@@ -181,8 +197,11 @@
       if (active) {
         this.resolveMelee();
         this.updateProjectiles();
-        this.timerFrames--;
-        if (this.timerFrames <= 0) this.onTimeOver();
+        if (tutOn) this.tutorial.update();
+        else {
+          this.timerFrames--;
+          if (this.timerFrames <= 0) this.onTimeOver();
+        }
       } else if (this.state === 'ko' || this.state === 'roundEnd' || this.state === 'matchEnd') {
         // let stray projectiles fly out during KO
         this.updateProjectiles(true);
@@ -197,18 +216,27 @@
     }
 
     stepIntro() {
+      const tutOn = !!(this.tutorial && this.tutorial.active);
       if (!this.roundStartAnnounced) {
         this.roundStartAnnounced = true;
-        const t = this.i18n;
-        const isFinal = this.round >= 3;
-        const text = isFinal ? t.t('finalRound') : (t.t('round') + ' ' + this.round);
-        this.hooks.announce(text, 'round', 64);
-        this.audio.voice(isFinal ? 'vo-final' : (this.round === 1 ? 'vo-round1' : 'vo-round2'));
+        if (tutOn) {
+          this.hooks.announce(this.i18n.t('tutorial'), 'round', 58);
+        } else {
+          const t = this.i18n;
+          const isFinal = this.round >= 3;
+          const text = isFinal ? t.t('finalRound') : (t.t('round') + ' ' + this.round);
+          this.hooks.announce(text, 'round', 64);
+          this.audio.voice(isFinal ? 'vo-final' : (this.round === 1 ? 'vo-round1' : 'vo-round2'));
+        }
       }
       if (!this.fightAnnounced && this.stateTimer >= 66) {
         this.fightAnnounced = true;
-        this.hooks.announce(this.i18n.t('fight'), 'fight', 42);
-        this.audio.voice('vo-fight');
+        if (tutOn) {
+          this.hooks.announce(this.i18n.t('tutGo'), 'fight', 34);
+        } else {
+          this.hooks.announce(this.i18n.t('fight'), 'fight', 42);
+          this.audio.voice('vo-fight');
+        }
       }
     }
 
@@ -253,6 +281,7 @@
 
     spawnProjectile(owner) {
       const ex = owner.ex, power = owner.atkPower;
+      if (owner.char.special) { this.spawnChainBurst(owner, ex, power, owner.char.special); return; }
       const p = {
         owner: owner, x: owner.x + owner.facing * 66, h: 146, vx: owner.facing * (ex ? 13.5 : 10.8),
         r: ex ? 32 : 21, ex: ex, power: power, t: 0, dead: false,
@@ -269,6 +298,35 @@
         this.fx.push({ type: 'streak', x: p.x, h: p.h, vx: Math.cos(a) * sp + owner.facing * 3, vh: Math.sin(a) * sp, life: rand(8, 16), max: 16, size: rand(2, 4), color: i % 2 ? col2 : col, grav: 0.05, add: true });
       }
       this.rings.push({ kind: 'ring', x: p.x, h: p.h, t: 0, dur: 14, r0: 6, r1: ex ? 74 : 44, color: col2, thick: 5 });
+      if (this.tutorial && this.tutorial.active && owner.index === 0) this.tutorial.event('special', owner);
+    }
+
+    /** v1.4 — LIN WEI special 「연환장 (Chain Palm Burst)」: a rapid chain of palm shockwaves.
+     *  3 waves on a normal/25% special, 4 stronger waves on EX (100% gauge). Each wave is its own
+     *  projectile (staggered height + launch offset) so a close opponent eats a true multi-hit combo. */
+    spawnChainBurst(owner, ex, power, sc) {
+      const n = ex ? sc.exHits : sc.hits;
+      const baseDmg = ex ? sc.exDmg : Math.round(sc.dmg * power);
+      const chip = ex ? sc.exChip : Math.max(1, Math.round(sc.chip * power));
+      const col = owner.char.color, col2 = owner.char.color2;
+      for (let i = 0; i < n; i++) {
+        const off = i - (n - 1) / 2;
+        const p = {
+          owner: owner, x: owner.x + owner.facing * (58 + i * sc.gap), h: 146 + off * sc.spread,
+          vx: owner.facing * (ex ? sc.exSpeed : sc.speed) * (1 + i * 0.02), r: ex ? sc.exR : sc.r,
+          ex: ex, power: power, t: 0, dead: false, chain: i, chainN: n, dmg: baseDmg, chip: chip,
+          d: ex ? { hitstun: sc.hitstun + 6, blockstun: sc.blockstun + 4, push: sc.exPush, hitstop: sc.hitstop + 2, gain: 0, hitSfx: 'sfx-light' }
+                : { hitstun: sc.hitstun, blockstun: sc.blockstun, push: sc.push, hitstop: sc.hitstop, gain: 0, hitSfx: 'sfx-light' }
+        };
+        this.projectiles.push(p);
+        this.rings.push({ kind: 'ring', x: p.x, h: p.h, t: 0, dur: 12, r0: 4, r1: ex ? 52 : 34, color: col2, thick: 4 });
+        for (let k = 0; k < 5; k++) {
+          const a = rand(0, Math.PI * 2), sp = rand(1.5, 5);
+          this.fx.push({ type: 'streak', x: p.x, h: p.h, vx: Math.cos(a) * sp + owner.facing * 2.5, vh: Math.sin(a) * sp, life: rand(7, 13), max: 13, size: rand(1.8, 3.4), color: k % 2 ? col2 : col, grav: 0.04, add: true });
+        }
+      }
+      this.audio.sfx('sfx-special');
+      if (this.tutorial && this.tutorial.active && owner.index === 0) this.tutorial.event('special', owner);
     }
 
     updateProjectiles(ghostMode) {
@@ -317,6 +375,7 @@
       const ph = spec.hitH != null ? spec.hitH : def.y + 140;
       const blocking = def.isBlocking() || def.state === 'blockstun';
       att.connected = true;
+      const tutOn = !!(this.tutorial && this.tutorial.active);
       if (blocking) {
         if (spec.chip) def.hp = Math.max(0, def.hp - Math.round(spec.chip));
         def.state = 'blockstun'; def.blockstun = spec.d.blockstun; def.vx = dir * spec.d.push * 0.55; def.guarding = true; def.stateFrame = 0;
@@ -325,6 +384,7 @@
         this.spawnBlockSpark(px, ph, dir);
         this.addShake(spec.d.hitstop * 0.5, dir);
         this.audio.sfx('sfx-guard');
+        if (tutOn) { if (def.hp < 1) def.hp = 1; this.tutorial.event('block', def, att, spec); }
         if (def.hp <= 0) this.onKO(def, att);
         return;
       }
@@ -345,6 +405,12 @@
       this.audio.sfx(spec.d.hitSfx || (spec.kind === 'heavy' ? 'sfx-heavy' : 'sfx-light'));
       att.damageDealt += dmg;
       if (att.comboCount >= 2 && this.hooks.onCombo) this.hooks.onCombo(att.index, att.comboCount);
+      if (tutOn) {
+        // tutorial: nobody can be KO'd; the step controller watches clean hits/blocked hits
+        if (def.hp < 1) def.hp = 1;
+        this.tutorial.event('hit', def, att, spec);
+        return;
+      }
       if (def.hp <= 0) this.onKO(def, att);
     }
 
@@ -640,6 +706,13 @@
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r * 2.5, 0, Math.PI * 2); ctx.fill();
         // inner core
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx, sy, r * 0.52, 0, Math.PI * 2); ctx.fill();
+        // v1.4 — 연환장 (Chain Palm Burst) waves: crisp spinning palm ring + flat elliptical shock ring
+        if (p.chain != null) {
+          ctx.strokeStyle = c2; ctx.lineWidth = p.ex ? 3.6 : 2.6; ctx.globalAlpha = 0.92;
+          ctx.beginPath(); ctx.arc(sx, sy, r * 0.94, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = p.ex ? 2.2 : 1.6; ctx.globalAlpha = 0.78;
+          ctx.beginPath(); ctx.ellipse(sx, sy, r * 1.32, r * 0.56, 0, 0, Math.PI * 2); ctx.stroke();
+        }
         // swirling arcs / lightning
         ctx.strokeStyle = c2; ctx.lineWidth = p.ex ? 4.5 : 3; ctx.lineCap = 'round';
         for (let i = 0; i < (p.ex ? 5 : 3); i++) {

@@ -4,12 +4,26 @@
   const IF = window.IF;
   const I18N = IF.I18N;
 
+  // v1.4 — 3-fighter roster: P1 picks a card, P2 gets that character's rival.
+  const RIVAL = { jin: 'kai', kai: 'jin', linwei: 'jin' };
+  // v1.4 — MOVE LIST card content (i18n keys per character)
+  const MOVE_LIST = {
+    jin: { nameKey: 'jinName', en: 'JIN', style: 'mlJinStyle', combos: ['mlJinC1', 'mlJinC2', 'mlJinC3'] },
+    kai: { nameKey: 'kaiName', en: 'KAI', style: 'mlKaiStyle', combos: ['mlKaiC1', 'mlKaiC2', 'mlKaiC3'] },
+    linwei: { nameKey: 'linweiName', en: 'LIN WEI', style: 'mlLinStyle', combos: ['mlLinC1', 'mlLinC2', 'mlLinC3'] }
+  };
+  const ML_CTRL = ['mlCtrl1', 'mlCtrl2', 'mlCtrl3', 'mlCtrl4', 'mlCtrl5'];
+  const TUT_STEPS = [['tut1Title', 'tut1Desc'], ['tut2Title', 'tut2Desc'], ['tut3Title', 'tut3Desc'], ['tut4Title', 'tut4Desc']];
+
   class UI {
     constructor(game, audio, adapter) {
       this.game = game; this.audio = audio; this.adapter = adapter;
       this.trail = [{ pct: 100, prev: 100, hold: 0 }, { pct: 100, prev: 100, hold: 0 }];
       this._annT = null; this._resT = null; this.lastResult = null;
       this.touchMode = false;
+      this.moveListOpen = false; this.moveListWho = 'jin';
+      this.tutorial = (IF.Tutorial ? new IF.Tutorial(game, this, I18N) : null);
+      if (this.tutorial) game.tutorial = this.tutorial;
       this.vp = null; this._vpReady = false;
       // forced landscape (90° rotated stage) — user preference persisted; only active while the
       // physical viewport is portrait (W < H) so a real landscape device never double-rotates.
@@ -20,6 +34,8 @@
       this.cacheEls();
       this.bindTitle();
       this.bindHudButtons();
+      this.bindMoveList();
+      this.bindTutorial();
       this.bindTouch();
       this.bindGlobal();
       this.bindHooks();
@@ -36,7 +52,10 @@
         'startBtn', 'langBtn', 'muteBtn', 'rotateHint', 'rotateClose', 'rotateForceBtn', 'rotToolBtn', 'rotHudBtn', 'rotResultBtn', 'rhText', 'timer', 'roundTag',
         'p1Hp', 'p1Trail', 'p1Super', 'p1Combo', 'p1Pips', 'p1Portrait', 'p1Name',
         'p2Hp', 'p2Trail', 'p2Super', 'p2Combo', 'p2Pips', 'p2Portrait', 'p2Name',
-        'dpad', 'actions', 'modeSeg', 'diffSeg', 'stageSeg', 'diffRow'];
+        'dpad', 'actions', 'modeSeg', 'diffSeg', 'stageSeg', 'diffRow',
+        'tutorial', 'tutNum', 'tutTitle', 'tutDesc', 'tutDots', 'tutSkip', 'tutBadge',
+        'movelist', 'mlPortrait', 'mlName', 'mlEn', 'mlStyle', 'mlCombos', 'mlControls', 'mlClose',
+        'tutorialBtn', 'moveListBtn', 'mlHudBtn'];
       this.el = {};
       for (const id of ids) this.el[id] = this.$(id);
       this.el.fcards = Array.from(document.querySelectorAll('.fcard'));
@@ -52,9 +71,10 @@
         card.addEventListener('click', () => {
           const who = card.dataset.fighter;
           if (g.cfg.p1 === who && g.state === 'menu') return;
-          g.cfg.p1 = who; g.cfg.p2 = who === 'jin' ? 'kai' : 'jin';
+          g.cfg.p1 = who; g.cfg.p2 = RIVAL[who] || (who === 'jin' ? 'kai' : 'jin');
           this.el.fcards.forEach(c => c.classList.toggle('selected', c.dataset.fighter === g.cfg.p1));
           g.applyConfig({ p1: g.cfg.p1, p2: g.cfg.p2 });
+          if (this.moveListOpen) { this.moveListWho = g.cfg.p1; this.renderMoveList(g.cfg.p1); }
         });
       });
       const segBind = (seg, key, cb) => {
@@ -82,6 +102,8 @@
       this.el.muteBtn.addEventListener('click', () => { this.audio.toggleMute(); this.updateMuteUi(); });
       this.el.rematchBtn.addEventListener('click', () => { this.el.result.classList.add('hidden'); this.audio.unlock(); this.startMatch(); });
       this.el.toTitleBtn.addEventListener('click', () => { this.el.result.classList.add('hidden'); this.toTitle(); });
+      if (this.el.tutorialBtn) this.el.tutorialBtn.addEventListener('click', () => this.startTutorial());
+      if (this.el.moveListBtn) this.el.moveListBtn.addEventListener('click', () => this.openMoveList());
       this.el.rotateClose.addEventListener('click', () => {
         try { localStorage.setItem('ironfist_hint_dismissed', '1'); } catch (e) {}
         this.el.rotateHint.classList.add('hidden');
@@ -95,9 +117,95 @@
 
     bindHudButtons() { /* reserved for future pause button */ }
 
+    /* ---------------- v1.4 MOVE LIST overlay ---------------- */
+    bindMoveList() {
+      if (this.el.mlHudBtn) this.el.mlHudBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); this.openMoveList(); });
+      if (this.el.mlClose) this.el.mlClose.addEventListener('click', () => this.closeMoveList());
+      if (this.el.movelist) this.el.movelist.addEventListener('click', (e) => { if (e.target === this.el.movelist) this.closeMoveList(); });
+    }
+
+    renderMoveList(who) {
+      const info = MOVE_LIST[who] || MOVE_LIST.jin;
+      if (!this.el.movelist) return;
+      this.el.movelist.setAttribute('data-fighter', who);
+      this.el.mlPortrait.src = 'assets/portraits/' + who + '.jpg';
+      this.el.mlName.textContent = I18N.t(info.nameKey);
+      this.el.mlEn.textContent = info.en;
+      this.el.mlStyle.textContent = I18N.t(info.style);
+      this.el.mlCombos.innerHTML = '';
+      info.combos.forEach(k => { const li = document.createElement('li'); li.textContent = I18N.t(k); this.el.mlCombos.appendChild(li); });
+      this.el.mlControls.innerHTML = '';
+      ML_CTRL.forEach(k => { const li = document.createElement('li'); li.textContent = I18N.t(k); this.el.mlControls.appendChild(li); });
+    }
+
+    openMoveList() {
+      if (!this.el.movelist) return;
+      let who = this.game.cfg.p1;
+      const inMatch = document.body.classList.contains('in-match') && this.game.fighters.length === 2;
+      if (inMatch) who = this.game.fighters[0].id;
+      this.moveListWho = who;
+      this.renderMoveList(who);
+      this.el.movelist.classList.remove('hidden');
+      this.moveListOpen = true;
+      if (inMatch) { this.game.paused = true; document.body.classList.add('ml-paused'); }
+    }
+
+    closeMoveList() {
+      if (this.el.movelist && this.moveListOpen) this.el.movelist.classList.add('hidden');
+      this.moveListOpen = false;
+      this.game.paused = false;
+      document.body.classList.remove('ml-paused');
+    }
+
+    /* ---------------- v1.4 10-second tutorial ---------------- */
+    bindTutorial() {
+      if (this.el.tutSkip) this.el.tutSkip.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (this.tutorial) this.tutorial.finish(); });
+    }
+
+    startTutorial() {
+      if (!this.tutorial || this.el.startBtn.disabled) return;
+      this.audio.unlock(); this.audio.startBgm();
+      clearTimeout(this._resT);
+      this.closeMoveList();
+      this.el.title.classList.add('hidden'); this.el.result.classList.add('hidden'); this.clearAnnounce();
+      document.body.classList.add('in-match');
+      this.tutorial.start(this.game.cfg.p1, this.game.cfg.p2);
+    }
+
+    onTutorialChange() {
+      const t = this.tutorial;
+      const on = !!(t && t.active);
+      document.body.classList.toggle('tutorial-on', on);
+      if (this.el.tutorial) this.el.tutorial.classList.toggle('hidden', !on);
+      if (!on) return;
+      const step = Math.max(0, Math.min(3, t.step));
+      this.el.tutNum.textContent = (step + 1) + ' / ' + IF.TUTORIAL_STEPS;
+      const pair = TUT_STEPS[step];
+      this.el.tutTitle.textContent = I18N.t(pair[0]);
+      const descKey = (step === 3 && this.game.cfg.p1 === 'linwei') ? 'tut4DescLin' : pair[1];
+      this.el.tutDesc.textContent = I18N.t(descKey);
+      if (this.el.tutDots) {
+        const dots = this.el.tutDots.children;
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle('done', i < step || (i === step && t.phase !== 'step'));
+          dots[i].classList.toggle('cur', i === step && t.phase === 'step');
+        }
+      }
+      if (t.phase === 'complete') this.flashTutorialBadge(I18N.t('tutComplete'), true);
+    }
+
+    flashTutorialBadge(text, big) {
+      const b = this.el.tutBadge; if (!b) return;
+      b.textContent = text;
+      b.classList.toggle('big', !!big);
+      b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+    }
+
     startMatch() {
       this.audio.unlock(); this.audio.startBgm();
       clearTimeout(this._resT);
+      if (this.tutorial && this.tutorial.active) this.tutorial.abort();
+      this.closeMoveList();
       this.el.title.classList.add('hidden');
       this.el.result.classList.add('hidden');
       this.clearAnnounce();
@@ -107,6 +215,8 @@
 
     toTitle() {
       clearTimeout(this._resT);
+      this.closeMoveList();
+      if (this.tutorial && this.tutorial.active) this.tutorial.abort();
       this.clearAnnounce();
       this.adapter.clearTouch();
       document.body.classList.remove('in-match');
@@ -190,7 +300,10 @@
       window.addEventListener('keydown', gesture, { capture: true });
       window.addEventListener('ironfist:lang', () => this.applyLang());
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Escape' && document.body.classList.contains('in-match')) this.toTitle();
+        if (e.code !== 'Escape') return;
+        if (this.moveListOpen) { this.closeMoveList(); return; }
+        if (this.tutorial && this.tutorial.active) { this.tutorial.finish(); return; }
+        if (document.body.classList.contains('in-match')) this.toTitle();
       });
       // iOS ignores user-scalable=no: block pinch/double-tap zoom gestures so the play field never
       // gets stuck zoomed or panned (rotation/zoom glitches are still absorbed by the visualViewport fit).
@@ -463,13 +576,14 @@
         const pips = this.el[p + 'Pips'].children;
         for (let k = 0; k < pips.length; k++) pips[k].classList.toggle('on', g.roundWins[i] > k);
       }
-      // timer
+      // timer (v1.4: the tutorial has no time limit — show ∞)
+      const tut = !!(this.tutorial && this.tutorial.active);
       const secs = g.state === 'intro' ? 99 : Math.max(0, Math.ceil(g.timerFrames / 60));
-      const txt = (secs < 10 ? '0' : '') + secs;
+      const txt = tut ? '∞' : ((secs < 10 ? '0' : '') + secs);
       if (this.el.timer.textContent !== txt) this.el.timer.textContent = txt;
-      this.el.timer.classList.toggle('low', secs <= 10 && g.state === 'fight');
+      this.el.timer.classList.toggle('low', !tut && secs <= 10 && g.state === 'fight');
       // round tag
-      const tag = g.round >= 3 ? I18N.t('finalRound') : (I18N.t('round') + ' ' + g.round);
+      const tag = tut ? I18N.t('tutorial') : (g.round >= 3 ? I18N.t('finalRound') : (I18N.t('round') + ' ' + g.round));
       if (this.el.roundTag.textContent !== tag) this.el.roundTag.textContent = tag;
       // special button glow
       if (this.el.btnSpecial) {
@@ -497,9 +611,12 @@
       if (this.el.result && !this.el.result.classList.contains('hidden')) this.renderResult();
       const g = this.game;
       if (g.fighters.length && this.el.roundTag) {
-        this.el.roundTag.textContent = g.round >= 3 ? I18N.t('finalRound') : (I18N.t('round') + ' ' + g.round);
+        const tut = !!(this.tutorial && this.tutorial.active);
+        this.el.roundTag.textContent = tut ? I18N.t('tutorial') : (g.round >= 3 ? I18N.t('finalRound') : (I18N.t('round') + ' ' + g.round));
       }
       this.updateRotateUi();
+      if (this.moveListOpen) this.renderMoveList(this.moveListWho);
+      if (this.tutorial && this.tutorial.active) this.onTutorialChange();
       this.fitTitle();
     }
 

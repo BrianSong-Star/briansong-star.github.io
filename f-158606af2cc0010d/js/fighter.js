@@ -23,6 +23,24 @@
       id: 'kai', nameKey: 'kaiName', walkF: 3.25, walkB: 2.65, jumpV: 15.6, jumpX: 3.15, gravity: 0.82,
       lightDmg: 44, heavyDmg: 110, airDmg: 84, dashF: 9.2, dashB: 9.8, hp: 1000,
       color: '#3fb8ff', color2: '#a6f4ff', colorDeep: '#1146c8', aura: 'bolt'
+    },
+    // v1.4 — LIN WEI (린 웨이): Wing Chun rushdown, glass cannon. Fastest light/heavy frame data and
+    // the highest mobility in the roster, but the lowest health (860). Unique special: 연환장
+    // (Chain Palm Burst) — a rapid chain of 3 palm shockwaves (4 on EX). JIN / KAI above are untouched.
+    linwei: {
+      id: 'linwei', nameKey: 'linweiName', walkF: 4.15, walkB: 3.35, jumpV: 16.1, jumpX: 3.7, gravity: 0.82,
+      lightDmg: 34, heavyDmg: 82, airDmg: 66, dashF: 11.2, dashB: 11.8, hp: 860,
+      color: '#22e6a0', color2: '#c6ffe8', colorDeep: '#0a7a58', aura: 'jade',
+      attacks: {
+        light: { startup: 3, active: 4, recovery: 6, hitstun: 17, blockstun: 9, push: 4.0, hitstop: 3, gain: 5 },
+        heavy: { startup: 7, active: 4, recovery: 17, hitstun: 22, blockstun: 12, push: 9.6, hitstop: 6, gain: 9 },
+        special: { startup: 11, startupEX: 9, recovery: 21 }
+      },
+      special: {
+        nameKey: 'linSpecial', hits: 3, dmg: 30, chip: 5, exHits: 4, exDmg: 40, exChip: 8,
+        speed: 12.4, exSpeed: 13.8, r: 18, exR: 26, spread: 26, gap: 15,
+        hitstun: 16, blockstun: 9, push: 5.6, hitstop: 4, exPush: 9
+      }
     }
   };
 
@@ -31,6 +49,10 @@
   class Fighter {
     constructor(id, index, game) {
       this.id = id; this.char = CHARS[id]; this.index = index; this.game = game;
+      // v1.4 — per-character frame data: ATTACKS defaults merged with the character's own overrides.
+      // JIN / KAI define no overrides, so their table is byte-for-byte the v1.3 ATTACKS values.
+      this.atks = {};
+      for (const k of Object.keys(ATTACKS)) this.atks[k] = Object.assign({}, ATTACKS[k], (this.char.attacks && this.char.attacks[k]) || {});
       this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.jumpVx = 0; this.facing = 1;
       this.maxHp = this.char.hp; this.hp = this.maxHp; this.super = 0;
       this.state = 'idle'; this.stateFrame = 0;
@@ -67,18 +89,18 @@
     // opposite to where the fighter faces (holdingBack) blocks while standing/walking/crouching
     // on the ground in a neutral state. Attacks, jump, dash, hitstun and KO never block.
     isBlocking() { return (this.guarding || this.holdingBack) && this.isNeutral() && this.isGrounded(); }
-    isAttacking() { return this.state === 'attack' || (this.state === 'jump' && this.airAttackUsed && this.airAtkFrame >= ATTACKS.air.startup && this.airAtkFrame <= ATTACKS.air.startup + ATTACKS.air.active); }
+    isAttacking() { return this.state === 'attack' || (this.state === 'jump' && this.airAttackUsed && this.airAtkFrame >= this.atks.air.startup && this.airAtkFrame <= this.atks.air.startup + this.atks.air.active); }
     hurtHeight() { if (this.state === 'crouch') return 126; if (this.state === 'ko' && this.isGrounded()) return 64; return 212; }
     hurtbox() { return { x0: this.x - 34, x1: this.x + 34, h0: this.y, h1: this.y + this.hurtHeight() }; }
 
     /** absolute hitbox of the current active attack, or null */
     activeHitbox() {
       if (this.state === 'attack' && this.atk && this.atk !== 'special') {
-        const d = ATTACKS[this.atk];
+        const d = this.atks[this.atk];
         if (this.atkFrame > d.startup && this.atkFrame <= d.startup + d.active && !this.hitDone) return this.absBox(d.box);
       }
       if (this.state === 'jump' && this.airAttackUsed && !this.airHitDone) {
-        const d = ATTACKS.air;
+        const d = this.atks.air;
         if (this.airAtkFrame > d.startup && this.airAtkFrame <= d.startup + d.active) return this.absBox(d.box);
       }
       return null;
@@ -89,8 +111,8 @@
       return { x0: x0, x1: x1, h0: this.y + b.h0, h1: this.y + b.h1 };
     }
     currentAttackMeta() {
-      if (this.state === 'attack' && this.atk !== 'special') return { kind: this.atk, d: ATTACKS[this.atk], dmg: this.atk === 'light' ? this.char.lightDmg : this.char.heavyDmg };
-      if (this.state === 'jump' && this.airAttackUsed) return { kind: 'air', d: ATTACKS.air, dmg: this.char.airDmg };
+      if (this.state === 'attack' && this.atk !== 'special') return { kind: this.atk, d: this.atks[this.atk], dmg: this.atk === 'light' ? this.char.lightDmg : this.char.heavyDmg };
+      if (this.state === 'jump' && this.airAttackUsed) return { kind: 'air', d: this.atks.air, dmg: this.char.airDmg };
       return null;
     }
 
@@ -171,7 +193,7 @@
       this.attackStart = game.frame; this.guarding = false; this.walkDir = 0;
       this.atkPower = 1;
       this.consumeBuffer();
-      game.audio.sfx(ATTACKS[name].whoosh);
+      game.audio.sfx(this.atks[name].whoosh);
     }
 
     startSpecial(game) {
@@ -184,13 +206,13 @@
       this.state = 'attack'; this.atk = 'special'; this.atkFrame = 0; this.spawned = false; this.stateFrame = 0;
       this.attackStart = game.frame; this.guarding = false; this.walkDir = 0;
       this.consumeBuffer();
-      game.audio.sfx(ATTACKS.special.whoosh);
+      game.audio.sfx(this.atks.special.whoosh);
       if (ex) { game.audio.sfx('sfx-super'); game.startSuperFlash(this); }
     }
 
     updateAttack(buf, game) {
       this.atkFrame++;
-      const d = ATTACKS[this.atk];
+      const d = this.atks[this.atk];
       if (this.atk === 'special') {
         const startup = this.ex ? d.startupEX : d.startup;
         if (this.atkFrame === startup && !this.spawned) { this.spawned = true; game.spawnProjectile(this); }
@@ -205,7 +227,7 @@
       // chain cancels: once the strike connected (hit or block) or during recovery → light → heavy → special (약 → 강 → 필살)
       if (this.atkFrame > d.startup + d.active || (this.connected && this.atkFrame > d.startup)) {
         if (buf === 'special') { this.startSpecial(game); return; }
-        if (buf && ATTACKS[buf] && ATTACKS[buf].rank > d.rank) { this.startAttack(buf, game); return; }
+        if (buf && this.atks[buf] && this.atks[buf].rank > d.rank) { this.startAttack(buf, game); return; }
       }
       if (this.atkFrame >= total) { this.state = 'idle'; this.atk = null; this.atkFrame = 0; this.stateFrame = 0; }
     }
