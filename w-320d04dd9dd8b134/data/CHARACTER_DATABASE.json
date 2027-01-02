@@ -1,0 +1,979 @@
+{
+ "schemaVersion": "1.0",
+ "article": "Article 6 — original character system",
+ "fieldOrder": [
+  "id",
+  "name",
+  "nationality",
+  "birthRegion",
+  "age",
+  "gender",
+  "heightCm",
+  "weightKg",
+  "reachCm",
+  "build",
+  "appearance",
+  "personality",
+  "values",
+  "family",
+  "background",
+  "occupation",
+  "economicStatus",
+  "primaryArt",
+  "secondaryArt",
+  "master",
+  "dojo",
+  "rival",
+  "friends",
+  "enemies",
+  "lifeGoal",
+  "startReason",
+  "pastFailure",
+  "secret",
+  "innerConflict",
+  "speechStyle",
+  "voiceProfile",
+  "entrance",
+  "victoryPose",
+  "defeatPose",
+  "costume",
+  "combatStyle",
+  "combatAI",
+  "personalStory",
+  "branchConditions",
+  "multiEndings"
+ ],
+ "fieldCount": 40,
+ "longTermCharacterTarget": 150,
+ "v01Count": 5,
+ "playableCount": 2,
+ "statusLegend": [
+  "PLAYABLE",
+  "DATA_READY"
+ ],
+ "characters": [
+  {
+   "id": "doyun",
+   "name": {
+    "ko": "강도윤",
+    "en": "Kang Doyun"
+   },
+   "nationality": {
+    "ko": "대한민국",
+    "en": "South Korea"
+   },
+   "birthRegion": {
+    "ko": "대한민국 서울특별시 노원구",
+    "en": "Nowon-gu, Seoul, South Korea"
+   },
+   "age": 24,
+   "gender": {
+    "ko": "남",
+    "en": "Male"
+   },
+   "heightCm": 181,
+   "weightKg": 74,
+   "reachCm": 186,
+   "build": {
+    "ko": "마른 근육질의 날렵한 스트라이커 체형",
+    "en": "Lean, wiry athletic striker build"
+   },
+   "appearance": {
+    "ko": "짧은 흑발, 진홍 줄무늬가 들어간 흰 머리띠, 또렷한 눈매. 흰색 도복에 진홍·코발트 배색, 코발트 손싸개.",
+    "en": "Short black hair, white headband with crimson stripes, sharp eyes. White dobok with crimson and cobalt trim, cobalt hand wraps."
+   },
+   "personality": {
+    "ko": "직진형이고 승부욕이 강하지만, 이기고 지는 것을 정직하게 받아들인다. 말보다 발이 먼저 나간다.",
+    "en": "Straightforward and fiercely competitive, yet honest about winning and losing. His feet move before his mouth."
+   },
+   "values": {
+    "ko": "공정한 승부, 기본기의 반복, 가족을 지키는 책임",
+    "en": "Fair play, endless drilling of fundamentals, responsibility for family"
+   },
+   "family": {
+    "ko": "아버지 강태섭(전 태권도 관장, 지병), 어머니, 여동생 강도희",
+    "en": "Father Kang Taeseob (former dojang master, ill), mother, younger sister Kang Dohee"
+   },
+   "background": {
+    "ko": "노원구의 작은 태권도장에서 아버지에게 배우며 자랐다. 도장이 경영난으로 문을 닫은 뒤 판금과 임대료를 갚기 위해 프로 무대에 올랐다. 다만 파이터로 서는 날, 도복 소매를 걷고 나서는 것은 잊지 않았다.",
+    "en": "Raised learning Taekwondo under his father in a small Nowon dojang. When the dojang closed, he stepped onto the pro circuit to pay the debts. He never forgot to roll up his sleeves the day he stepped up as a fighter."
+   },
+   "occupation": {
+    "ko": "프로 격투 선수 겸 도장 보조 지도자",
+    "en": "Pro fighter and assistant dojang instructor"
+   },
+   "economicStatus": {
+    "ko": "빠듯함 — 임대료와 아버지 병원비를 대회 상금으로 감당한다.",
+    "en": "Strained — covers rent and medical bills with prize money."
+   },
+   "primaryArt": {
+    "ko": "태권도 (겨루기 기반 스트라이커)",
+    "en": "Taekwondo (sparring-based striker)"
+   },
+   "secondaryArt": {
+    "ko": "복싱 잽 운용, 택견 리듬 스텝",
+    "en": "Boxing jab mechanics, Taekkyeon rhythm steps"
+   },
+   "master": {
+    "ko": "강태섭(아버지) · 은퇴 심판 오성재",
+    "en": "Kang Taeseob (father); retired referee Oh Seongjae"
+   },
+   "dojo": {
+    "ko": "도윤 태권도장 (서울 노원구)",
+    "en": "Doyun Taekwondo Dojang (Nowon-gu, Seoul)"
+   },
+   "rival": {
+    "ko": "카미야 렌",
+    "en": "Ren Kamiya"
+   },
+   "friends": [
+    {
+     "ko": "하파엘 코스타",
+     "en": "Rafael Costa"
+    }
+   ],
+   "enemies": [
+    {
+     "ko": "불법 베팅 스카우트 딜러 문",
+     "en": "Dealer Moon, illegal betting scout"
+    }
+   ],
+   "lifeGoal": {
+    "ko": "세계 무술 연맹(IWF) 챔피언이 되어 아버지의 도장을 다시 세운다.",
+    "en": "Become IWF world champion and reopen his father’s dojang."
+   },
+   "startReason": {
+    "ko": "도장이 문을 닫던 날 아버지가 메달 대신 내민 낡은 도복을 입고 “네 발로 증명하라”는 말을 들은 것.",
+    "en": "The day the dojang closed, his father handed him an old dobok instead of a medal: “Prove it with your feet.”"
+   },
+   "pastFailure": {
+    "ko": "18세 국가대표 선발전 결승에서 1점 차로 패한 뒤, 화를 참지 못해 심판에게 항의하다 3개월 출전 정지를 받았다.",
+    "en": "Lost the national team final by one point at 18, argued with the referee, and served a three-month suspension."
+   },
+   "secret": {
+    "ko": "아버지의 병원비를 위해 몰래 불법 스트리트 베팅 경기에 출전한 적이 있다.",
+    "en": "He secretly fought in an illegal street betting match to pay his father’s hospital bill."
+   },
+   "innerConflict": {
+    "ko": "기본기와 정공법을 믿으면서도, 빚을 갚기 위해서라면 반칙에 가까운 승부도 유혹받는다.",
+    "en": "Believes in fundamentals and fair play, yet is tempted by dirty wins to clear the debt."
+   },
+   "speechStyle": {
+    "ko": "짧은 존댓말(“…갑시다.” “제가 하겠습니다.”), 잘못은 자기 탓으로 먼저 돌린다.",
+    "en": "Short polite sentences; takes the blame first."
+   },
+   "voiceProfile": {
+    "voice": "ko-kr-assistant-5 (남성, 따뜻함)",
+    "enVoice": "Puck",
+    "pitch": "mid-high",
+    "speed": "fast",
+    "slot": "assets/audio/character/doyun_*.mp3",
+    "v01Status": "TEXT_ONLY (보이스 슬롯 확장 구조만 구현, v0.1 미녹음)"
+   },
+   "entrance": {
+    "ko": "머리띠를 고쳐 매고 도복 소매를 걷은 뒤, 발끝으로 무대 바닥을 두 번 톡톡 치고 자리에 선다.",
+    "en": "Straightens his headband, rolls his sleeves, taps the floor twice with his toes, and steps into stance."
+   },
+   "victoryPose": {
+    "ko": "주먹을 어깨 높이로 올리고 머리띠를 고쳐 매며 고개를 끄덕인다.",
+    "en": "Raises a fist to shoulder height, adjusts his headband, and nods."
+   },
+   "defeatPose": {
+    "ko": "한쪽 무릎을 꿇고 바닥을 짚은 채 숨을 고른다.",
+    "en": "Drops to one knee, one hand on the floor, catching his breath."
+   },
+   "costume": {
+    "ko": "흰색 태권도 도복(진홍·코발트 배색), 검은 띠, 코발트 손싸개, 진홍 줄무늬 흰 머리띠",
+    "en": "White dobok with crimson/cobalt trim, black belt, cobalt hand wraps, white headband with crimson stripes"
+   },
+   "combatStyle": {
+    "ko": "빠른 잽-앞차기 견제와 인아웃 스텝, 라운드하우스 마무리. 근접 잡기와 몸싸움에 약하다.",
+    "en": "Fast jab-front kick pokes, in-and-out footwork, roundhouse finishers. Weak up close against throws."
+   },
+   "combatAI": {
+    "archetype": "pressure",
+    "archetypeKo": "압박형",
+    "react": "fast",
+    "patterns": [
+     "잽 → 앞차기 → 강타",
+     "스텝백 → 라운드하우스",
+     "체력 관리 후 EX 필살"
+    ]
+   },
+   "personalStory": {
+    "ko": "CH01~CH03 플레이 가능(분기 선택·전투·3종 엔딩). 장기 목표 10챕터.",
+    "en": "CH01–CH03 playable (branches, battles, 3 endings). Long-term goal: 10 chapters."
+   },
+   "branchConditions": [
+    "CH02 선택: 렌을 존중하며 묻는다 → flag bond_started",
+    "CH02 선택: 도발에 맞선다 → flag hot_head",
+    "CH03 선택: 그레이슨의 제안을 거절 → flag clean_win",
+    "CH03 선택: 렌과 손을 잡는다 → flag bond_ren"
+   ],
+   "multiEndings": [
+    "ending_doyun_champion (목표 달성)",
+    "ending_doyun_rebuild (실패 또는 새로운 출발)",
+    "ending_doyun_hidden_fire (숨겨진 결말 — 옛 도장의 불씨)"
+   ],
+   "gameplay": {
+    "status": "PLAYABLE",
+    "hp": 960,
+    "walkF": 3.85,
+    "walkB": 3.05,
+    "power": 0.97,
+    "speed": 1.06,
+    "defense": 0.97,
+    "reachMul": 1.04,
+    "sprite": "doyun",
+    "portrait": "assets/portraits/doyun.jpg",
+    "colors": {
+     "primary": "#ffb02e",
+     "accent": "#3f8cff",
+     "deep": "#c2250a"
+    },
+    "aura": "gale",
+    "aiDeck": [
+     "pressure",
+     "counter",
+     "agg"
+    ]
+   }
+  },
+  {
+   "id": "ren",
+   "name": {
+    "ko": "카미야 렌",
+    "en": "Ren Kamiya"
+   },
+   "nationality": {
+    "ko": "일본",
+    "en": "Japan"
+   },
+   "birthRegion": {
+    "ko": "일본 오사카부 사카이시",
+    "en": "Sakai, Osaka, Japan"
+   },
+   "age": 32,
+   "gender": {
+    "ko": "남",
+    "en": "Male"
+   },
+   "heightCm": 184,
+   "weightKg": 92,
+   "reachCm": 191,
+   "build": {
+    "ko": "넓은 어깨와 두꺼운 상체의 중량급 파워 스트라이커",
+    "en": "Broad-shouldered heavyweight power striker"
+   },
+   "appearance": {
+    "ko": "짧게 깎은 흑발, 단단한 턱과 턱끝의 작은 흉터, 냉정한 눈매. 크림색 민소매 극진 도복에 차콜 바지, 붉은 손싸개.",
+    "en": "Cropped dark hair, strong jaw with a small chin scar, calm eyes. Sleeveless cream Kyokushin gi, charcoal trousers, red wraps."
+   },
+   "personality": {
+    "ko": "과묵하고 절제된 노련함. 상대를 존중하지만 무대 위에서는 단 한 번도 봐주지 않는다.",
+    "en": "Quiet, disciplined veteran. Respects opponents but never gives an inch on the stage."
+   },
+   "values": {
+    "ko": "수련의 정직함, 약속, 상대의 한계까지 치는 것이 예의라는 신념",
+    "en": "Honest training, kept promises, and the belief that hitting an opponent to their limit is respect"
+   },
+   "family": {
+    "ko": "어머니 카미야 요코(작은 식당 운영), 여동생 카미야 시오리. 아버지는 어린 시절 가출.",
+    "en": "Mother Yoko Kamiya (runs a small diner), younger sister Shiori. Father left in childhood."
+   },
+   "background": {
+    "ko": "사카이의 작은 극진 도장에서 삼촌에게 배웠다. 20대에 손목 골절과 갈비뼈 부상으로 두 번 은퇴 위기를 겪었고, 삼촌이 세상을 떠난 뒤 도장과 이름을 홀로 지켜 왔다.",
+    "en": "Trained under his uncle at a small Sakai Kyokushin dojo. Two retirement crises from wrist and rib injuries; after his uncle died he carried the dojo and its name alone."
+   },
+   "occupation": {
+    "ko": "극진 공수도 사범 겸 프로 파이터",
+    "en": "Kyokushin instructor and pro fighter"
+   },
+   "economicStatus": {
+    "ko": "안정적이나 도장 부채가 남아 있다. 후원사 계약에 의존한다.",
+    "en": "Stable but carrying dojo debt; depends on sponsor contracts."
+   },
+   "primaryArt": {
+    "ko": "극진공수도",
+    "en": "Kyokushin Karate"
+   },
+   "secondaryArt": {
+    "ko": "더치 킥복싱 로우킥",
+    "en": "Dutch kickboxing low kicks"
+   },
+   "master": {
+    "ko": "고(故) 카미야 소이치로 — 삼촌이자 전 사범",
+    "en": "The late Soichiro Kamiya — uncle and former master"
+   },
+   "dojo": {
+    "ko": "카미야 극진 도장 (일본 오사카 사카이)",
+    "en": "Kamiya Kyokushin Dojo (Sakai, Osaka)"
+   },
+   "rival": {
+    "ko": "강도윤",
+    "en": "Kang Doyun"
+   },
+   "friends": [
+    {
+     "ko": "미하일 볼코프",
+     "en": "Mikhail Volkov"
+    }
+   ],
+   "enemies": [
+    {
+     "ko": "IWF 집행위원 빅터 그레이슨",
+     "en": "IWF executive Victor Grayson"
+    }
+   ],
+   "lifeGoal": {
+    "ko": "세계선수권 벨트로 극진의 이름을 되찾고, 5년 전 사고의 진실을 밝힌다.",
+    "en": "Reclaim the Kyokushin name with the world title and expose the truth of the incident five years ago."
+   },
+   "startReason": {
+    "ko": "삼촌이 남긴 마지막 말 “도장은 네 주먹으로 지켜라”를 지키기 위해.",
+    "en": "To keep his uncle’s last words: “Protect the dojo with your fists.”"
+   },
+   "pastFailure": {
+    "ko": "5년 전 세계선수권 준결승에서 상대의 반칙성 공격으로 갈비뼈가 부러졌으나 심판이 보지 못해 판정패했다. 이후 “패배를 인정하지 않는다”는 오명을 썼다.",
+    "en": "Five years ago in the world championship semifinal his ribs broke from a foul the referee missed; he lost on points and was branded a sore loser."
+   },
+   "secret": {
+    "ko": "그날 사고의 유일한 목격자이며, 경기 영상 원본을 몰래 보관하고 있다.",
+    "en": "He is the only witness of that incident and secretly keeps the original match footage."
+   },
+   "innerConflict": {
+    "ko": "복수를 위해 싸우는 것인지, 무술 자체를 지키기 위해 싸우는 것인지 스스로 묻는다.",
+    "en": "Wonders whether he fights for revenge or for the art itself."
+   },
+   "speechStyle": {
+    "ko": "짧고 단정한 존댓말. “…그렇군.” “한 번 더 받아 드리지.”",
+    "en": "Short, clipped polite speech."
+   },
+   "voiceProfile": {
+    "voice": "ko-kr-storyteller-1 (남성, 노련함)",
+    "enVoice": "Charon",
+    "pitch": "low",
+    "speed": "measured",
+    "slot": "assets/audio/character/ren_*.mp3",
+    "v01Status": "TEXT_ONLY (보이스 슬롯 확장 구조만 구현, v0.1 미녹음)"
+   },
+   "entrance": {
+    "ko": "도복 자락을 털고 상대에게 고개를 숙여 인사한 뒤 두 주먹을 맞부딪친다.",
+    "en": "Dusts off his gi, bows to his opponent, then knocks his fists together."
+   },
+   "victoryPose": {
+    "ko": "주먹을 허리에 두고 척추를 곧게 편 뒤, 상대에게 한 번 더 고개를 숙인다.",
+    "en": "Fists at his waist, back straight, then bows once more to his opponent."
+   },
+   "defeatPose": {
+    "ko": "똑바로 선 채 눈을 감고 천천히 주먹을 내린다.",
+    "en": "Stands upright, closes his eyes, and slowly lowers his fists."
+   },
+   "costume": {
+    "ko": "크림색 민소매 극진 도복(차콜 배색), 차콜 바지, 검은 띠, 붉은 손싸개·발목싸개",
+    "en": "Sleeveless cream Kyokushin gi with charcoal trim, charcoal trousers, black belt, red hand and ankle wraps"
+   },
+   "combatStyle": {
+    "ko": "무거운 중단 펀치와 로우킥, 단단한 가드와 받아치기. 느리지만 한 방이 무겁고 잡기·메치기에 강하다.",
+    "en": "Heavy mid punches and low kicks, solid guard and counters. Slow but hits hard and excels at throws."
+   },
+   "combatAI": {
+    "archetype": "counter",
+    "archetypeKo": "카운터형",
+    "react": "mid",
+    "patterns": [
+     "로우킥 → 오른손 강타",
+     "가드 후 반격",
+     "근접 잡기 → 메치기"
+    ]
+   },
+   "personalStory": {
+    "ko": "CH01~CH03 플레이 가능(분기 선택·전투·3종 엔딩). 장기 목표 10챕터.",
+    "en": "CH01–CH03 playable (branches, battles, 3 endings). Long-term goal: 10 chapters."
+   },
+   "branchConditions": [
+    "CH02 선택: 도윤의 기본기를 인정한다 → flag respect_doyun",
+    "CH02 선택: 영상 원본을 공개할지 고민한다 → flag hesitate_evidence",
+    "CH03 선택: 그레이슨에게 맞선다 → flag defy_grayson",
+    "CH03 선택: 도윤과 함께 증언한다 → flag testify_together"
+   ],
+   "multiEndings": [
+    "ending_ren_belt (목표 달성)",
+    "ending_ren_dojo (실패 또는 새로운 출발 — 도장으로)",
+    "ending_ren_hidden_truth (숨겨진 결말 — 영상의 진실)"
+   ],
+   "gameplay": {
+    "status": "PLAYABLE",
+    "hp": 1080,
+    "walkF": 3.25,
+    "walkB": 2.7,
+    "power": 1.1,
+    "speed": 0.92,
+    "defense": 1.07,
+    "reachMul": 0.99,
+    "sprite": "ren",
+    "portrait": "assets/portraits/ren.jpg",
+    "colors": {
+     "primary": "#ff5a2a",
+     "accent": "#ffb347",
+     "deep": "#7a1a0a"
+    },
+    "aura": "blaze",
+    "aiDeck": [
+     "counter",
+     "defensive",
+     "grappler"
+    ]
+   }
+  },
+  {
+   "id": "arun",
+   "name": {
+    "ko": "아룬",
+    "en": "Arun"
+   },
+   "nationality": {
+    "ko": "태국",
+    "en": "Thailand"
+   },
+   "birthRegion": {
+    "ko": "태국 방콕 외곽 클롱툼",
+    "en": "Khlong Toei, outskirts of Bangkok, Thailand"
+   },
+   "age": 27,
+   "gender": {
+    "ko": "남",
+    "en": "Male"
+   },
+   "heightCm": 177,
+   "weightKg": 70,
+   "reachCm": 181,
+   "build": {
+    "ko": "마른 상체에 단단한 하체를 가진 클린치형 스트라이커",
+    "en": "Lean upper body, iron-clad legs — clinch striker"
+   },
+   "appearance": {
+    "ko": "짙은 피부, 짧은 흑발, 오른쪽 눈썹 위 작은 흉터, 민소매 무에타이 쇼츠, 붉은 몽콘.",
+    "en": "Tan skin, short black hair, small scar over the right eyebrow, sleeveless Muay Thai shorts, red mongkhon."
+   },
+   "personality": {
+    "ko": "느긋하고 유머러스하지만 링 위에서는 냉정하다. 돈보다 가족을 먼저 생각한다.",
+    "en": "Easygoing and funny but cold in the ring; family before money."
+   },
+   "values": {
+    "ko": "가족, 겸손, 정직한 노동",
+    "en": "Family, humility, honest work"
+   },
+   "family": {
+    "ko": "어머니, 여동생 둘. 아버지는 그가 어릴 때 떠났다.",
+    "en": "Mother and two younger sisters; father left when he was a child."
+   },
+   "background": {
+    "ko": "방콕 외곽 맥싸이 체육관에서 9살에 첫 경기를 뛰었다. 통학 버스 보조로 일하며 밤마다 링에 올랐다.",
+    "en": "Fought his first bout at nine at a Bangkok camp; worked as a bus conductor’s helper and trained at night."
+   },
+   "occupation": {
+    "ko": "프로 무에타이 선수 겸 견습 코치",
+    "en": "Pro Muay Thai fighter and apprentice coach"
+   },
+   "economicStatus": {
+    "ko": "가난 — 가족에게 매달 송금한다.",
+    "en": "Poor — sends money home every month."
+   },
+   "primaryArt": {
+    "ko": "무에타이",
+    "en": "Muay Thai"
+   },
+   "secondaryArt": {
+    "ko": "무에보란 전통 기술",
+    "en": "Muay Boran techniques"
+   },
+   "master": {
+    "ko": "고(故) 스승 '아짠 솜차이'",
+    "en": "The late Ajarn Somchai"
+   },
+   "dojo": {
+    "ko": "솜차이 맥싸이 체육관 (방콕)",
+    "en": "Somchai Muay Thai Gym (Bangkok)"
+   },
+   "rival": {
+    "ko": "미하일 볼코프",
+    "en": "Mikhail Volkov"
+   },
+   "friends": [
+    {
+     "ko": "하파엘 코스타",
+     "en": "Rafael Costa"
+    }
+   ],
+   "enemies": [
+    {
+     "ko": "경기 승부 조작 브로커 라차나",
+     "en": "Match-fixing broker Ratchana"
+    }
+   ],
+   "lifeGoal": {
+    "ko": "어머니에게 작은 집을 사 드리고 체육관을 인수한다.",
+    "en": "Buy his mother a small house and take over the gym."
+   },
+   "startReason": {
+    "ko": "어린 시절 가족을 먹여 살리기 위해 링에 올랐고, 이제는 체육관 아이들의 미래를 위해 싸운다.",
+    "en": "Stepped into the ring to feed his family; now fights for the gym kids’ future."
+   },
+   "pastFailure": {
+    "ko": "챔피언전 출전 직전, 오른 정강이 골절로 벨트를 눈앞에서 놓쳤다.",
+    "en": "Broke his right shin right before a title bout and lost his shot."
+   },
+   "secret": {
+    "ko": "정강이 통증을 코치에게 숨기고 진통제를 맞으며 싸운다.",
+    "en": "Hides a lingering shin injury and fights on painkillers."
+   },
+   "innerConflict": {
+    "ko": "은퇴 후 체육관을 인수할지, 승부 조작 제안을 받아 빚을 갚을지 고민한다.",
+    "en": "Torn between taking over the gym after retiring and accepting a fixing offer to clear debts."
+   },
+   "speechStyle": {
+    "ko": "느긋한 반말 섞인 태국식 억양의 영어. 웃음이 잦다.",
+    "en": "Relaxed banter with a Thai lilt; laughs often."
+   },
+   "voiceProfile": {
+    "voice": "Achird (남성, 다정함)",
+    "enVoice": "Puck",
+    "pitch": "mid",
+    "speed": "relaxed",
+    "slot": "assets/audio/character/arun_*.mp3",
+    "v01Status": "NOT_RECORDED (v0.1 DATA_READY — 스프라이트·보이스 미제작)"
+   },
+   "entrance": {
+    "ko": "몽콘을 벗어 코치에게 건넨 뒤, 두 손을 링 로프에 올려놓고 고개를 숙인다.",
+    "en": "Lifts off his mongkhon, hands it to his coach, rests his hands on the ropes, and bows."
+   },
+   "victoryPose": {
+    "ko": "두 주먹을 맞대고 웃으며 관중석 쪽으로 손을 흔든다.",
+    "en": "Touches fists, smiles, and waves to the crowd."
+   },
+   "defeatPose": {
+    "ko": "앉아서 정강이를 감싸 쥐고 하늘을 본다.",
+    "en": "Sits holding his shin and looks up at the sky."
+   },
+   "costume": {
+    "ko": "민소매 무에타이 쇼츠, 붉은 몽콘, 붉은 손싸개·발목 인대",
+    "en": "Sleeveless Muay Thai shorts, red mongkhon, red hand wraps and ankle supports"
+   },
+   "combatStyle": {
+    "ko": "클린치와 무릎, 팔꿈치, 로우킥. 원거리에서는 약하지만 근접 난전에 강하다.",
+    "en": "Clinch, knees, elbows, low kicks. Weak at range, brutal up close."
+   },
+   "combatAI": {
+    "archetype": "agg",
+    "archetypeKo": "공격형",
+    "react": "mid",
+    "patterns": [
+     "로우킥 → 클린치 무릎",
+     "팔꿈치 연타"
+    ]
+   },
+   "personalStory": {
+    "ko": "v0.1: 데이터 준비 완료(DATA_READY), 스토리 개요 훅만 수록. CH01~10 구현 예정.",
+    "en": "v0.1: DATA_READY; story outline hook only. CH01–10 planned."
+   },
+   "branchConditions": [
+    "CH03 선택: 승부 조작 거절 → flag clean_arun",
+    "CH05 선택: 정강이 부상 공개 → flag honest_injury"
+   ],
+   "multiEndings": [
+    "ending_arun_house (목표 달성)",
+    "ending_arun_gym (실패 후 새로운 출발 — 체육관)",
+    "ending_arun_hidden_broker (숨겨진 결말 — 브로커 고발)"
+   ],
+   "gameplay": {
+    "status": "DATA_READY",
+    "hp": 940,
+    "walkF": 3.6,
+    "walkB": 2.9,
+    "power": 1.02,
+    "speed": 1.02,
+    "defense": 0.95,
+    "reachMul": 1.0,
+    "sprite": null,
+    "portrait": null,
+    "colors": {
+     "primary": "#ffd24a",
+     "accent": "#ff4d3d",
+     "deep": "#7a1a0a"
+    },
+    "aura": "ember",
+    "aiDeck": [
+     "agg",
+     "pressure"
+    ]
+   }
+  },
+  {
+   "id": "rafael",
+   "name": {
+    "ko": "하파엘 코스타",
+    "en": "Rafael Costa"
+   },
+   "nationality": {
+    "ko": "브라질",
+    "en": "Brazil"
+   },
+   "birthRegion": {
+    "ko": "브라질 리우데자네이루 파벨라 시우다지 지 데우스",
+    "en": "Cidade de Deus, Rio de Janeiro, Brazil"
+   },
+   "age": 29,
+   "gender": {
+    "ko": "남",
+    "en": "Male"
+   },
+   "heightCm": 180,
+   "weightKg": 82,
+   "reachCm": 188,
+   "build": {
+    "ko": "유연하고 균형 잡힌 그래플러 체형",
+    "en": "Supple, balanced grappler build"
+   },
+   "appearance": {
+    "ko": "곱슬 흑발을 묶고, 밝은 눈, 파란 띠, 노란색과 파란색 브라질리언 주짓수 기.",
+    "en": "Curly dark hair tied back, bright eyes, blue belt, yellow-and-blue BJJ gi."
+   },
+   "personality": {
+    "ko": "명랑하고 전략적이다. 농담을 즐기지만 훈련에서는 누구보다 엄격하다.",
+    "en": "Cheerful and strategic; jokes around but trains harder than anyone."
+   },
+   "values": {
+    "ko": "가르침을 나누는 것, 가족, 리듬",
+    "en": "Passing on knowledge, family, rhythm"
+   },
+   "family": {
+    "ko": "어머니(세탁소 운영), 남동생, 할머니",
+    "en": "Mother (runs a laundry), younger brother, grandmother"
+   },
+   "background": {
+    "ko": "리우의 작은 주짓수 도장에서 학비 대신 청소를 하며 배웠고, 카포에이라 음악에 맞춰 몸을 풀며 자랐다.",
+    "en": "Traded cleaning for BJJ lessons at a small Rio gym and grew up moving to capoeira music."
+   },
+   "occupation": {
+    "ko": "주짓수 사범 겸 프로 그래플러",
+    "en": "BJJ instructor and pro grappler"
+   },
+   "economicStatus": {
+    "ko": "보통 — 도장 수업료와 소규모 후원으로 생활한다.",
+    "en": "Modest — lives on class fees and small sponsors."
+   },
+   "primaryArt": {
+    "ko": "브라질리언 주짓수",
+    "en": "Brazilian Jiu-Jitsu"
+   },
+   "secondaryArt": {
+    "ko": "카포에이라, 루타 리브리",
+    "en": "Capoeira, Luta Livre"
+   },
+   "master": {
+    "ko": "마르쿠스 “빅” 올리베이라",
+    "en": "Marcos “Big” Oliveira"
+   },
+   "dojo": {
+    "ko": "코스타 주짓수 아카데미 (리우)",
+    "en": "Costa Jiu-Jitsu Academy (Rio)"
+   },
+   "rival": {
+    "ko": "아룬",
+    "en": "Arun"
+   },
+   "friends": [
+    {
+     "ko": "강도윤",
+     "en": "Kang Doyun"
+    }
+   ],
+   "enemies": [
+    {
+     "ko": "도장을 노리는 개발업자 세우 호샤",
+     "en": "Developer Seu Rocha, who wants the gym’s land"
+    }
+   ],
+   "lifeGoal": {
+    "ko": "어머니의 가게를 지키고, 세계 서브미션 그래플링 대회에서 우승한다.",
+    "en": "Protect his mother’s shop and win the world submission grappling championship."
+   },
+   "startReason": {
+    "ko": "도장 건물이 경매에 넘어가자, 상금으로 건물을 되찾기 위해 프로 무대에 올랐다.",
+    "en": "When the gym building went to auction, he entered the pro circuit to win it back."
+   },
+   "pastFailure": {
+    "ko": "세계 대회 결승에서 무릎 십자조인에 걸려 탭하고 말았다.",
+    "en": "Tapped to a kneebar in a world final."
+   },
+   "secret": {
+    "ko": "은퇴한 스승 대신 도장의 빚을 혼자 떠안고 있다.",
+    "en": "Quietly carries the gym’s debt instead of his retired master."
+   },
+   "innerConflict": {
+    "ko": "그라운드에서 끝내는 승리와 서 있는 꼴을 지키는 자존심 사이에서 흔들린다.",
+    "en": "Torn between finishing on the ground and protecting his standing pride."
+   },
+   "speechStyle": {
+    "ko": "리듬감 있는 포르투갈어 섞인 영어. “Vamos!” “한 번에 가자!”",
+    "en": "Rhythmic Portuguese-inflected English: “Vamos!”"
+   },
+   "voiceProfile": {
+    "voice": "Puck (남성, 활기)",
+    "enVoice": "Puck",
+    "pitch": "mid",
+    "speed": "lively",
+    "slot": "assets/audio/character/rafael_*.mp3",
+    "v01Status": "NOT_RECORDED (v0.1 DATA_READY)"
+   },
+   "entrance": {
+    "ko": "모자를 벗어 가슴에 대고 카포에이라 스텝을 두 번 밟은 뒤, 띠를 고쳐 맨다.",
+    "en": "Tips an imaginary hat to his chest, takes two capoeira steps, and adjusts his belt."
+   },
+   "victoryPose": {
+    "ko": "바닥을 짚고 한 바퀴 회전한 뒤, 두 팔을 활짝 벌린다.",
+    "en": "Touches the mat, spins once, and spreads both arms wide."
+   },
+   "defeatPose": {
+    "ko": "바닥에 누워 팔을 뻗고 가쁜 숨을 내쉰다.",
+    "en": "Lies on the mat, arms spread, catching his breath."
+   },
+   "costume": {
+    "ko": "노란색·파란색 주짓수 기, 파란 띠",
+    "en": "Yellow-and-blue BJJ gi, blue belt"
+   },
+   "combatStyle": {
+    "ko": "테이크다운과 서브미션, 탄성 있는 카포에이라 스텝. 타격은 약하지만 잡기·메치기에 강하다.",
+    "en": "Takedowns, submissions, springy capoeira steps. Weak strikes, elite throws."
+   },
+   "combatAI": {
+    "archetype": "grappler",
+    "archetypeKo": "잡기형",
+    "react": "mid",
+    "patterns": [
+     "테이크다운 → 서브미션",
+     "스텝백 → 잡기"
+    ]
+   },
+   "personalStory": {
+    "ko": "v0.1: DATA_READY — 스토리 개요 훅만 수록.",
+    "en": "v0.1: DATA_READY — outline hook only."
+   },
+   "branchConditions": [
+    "CH02 선택: 도장을 지킨다 → flag save_gym",
+    "CH04 선택: 스승의 빚을 대신 진다 → flag hidden_debt"
+   ],
+   "multiEndings": [
+    "ending_rafael_grader (목표 달성)",
+    "ending_rafael_academy (실패 후 새로운 출발)",
+    "ending_rafael_hidden_master (숨겨진 결말 — 스승의 진실)"
+   ],
+   "gameplay": {
+    "status": "DATA_READY",
+    "hp": 1000,
+    "walkF": 3.4,
+    "walkB": 2.8,
+    "power": 0.92,
+    "speed": 1.0,
+    "defense": 1.0,
+    "reachMul": 1.0,
+    "sprite": null,
+    "portrait": null,
+    "colors": {
+     "primary": "#ffd24a",
+     "accent": "#2f8f4e",
+     "deep": "#123f7a"
+    },
+    "aura": "leaf",
+    "aiDeck": [
+     "grappler",
+     "defensive"
+    ]
+   }
+  },
+  {
+   "id": "mikhail",
+   "name": {
+    "ko": "미하일 볼코프",
+    "en": "Mikhail Volkov"
+   },
+   "nationality": {
+    "ko": "러시아",
+    "en": "Russia"
+   },
+   "birthRegion": {
+    "ko": "러시아 상트페테르부르크",
+    "en": "Saint Petersburg, Russia"
+   },
+   "age": 34,
+   "gender": {
+    "ko": "남",
+    "en": "Male"
+   },
+   "heightCm": 188,
+   "weightKg": 98,
+   "reachCm": 194,
+   "build": {
+    "ko": "거대한 골격의 헤비급 그래플러·스트라이커",
+    "en": "Massive-framed heavyweight grappler-striker"
+   },
+   "appearance": {
+    "ko": "금발의 짧은 머리, 얼음 같은 푸른 눈, 굵은 목, 남색 컴뱃삼보 재킷과 붉은 띠.",
+    "en": "Short blond hair, ice-blue eyes, thick neck, navy Combat Sambo jacket with red belt."
+   },
+   "personality": {
+    "ko": "과묵하고 냉정하다. 규율을 중시하고 약자를 업신여기지 않는다.",
+    "en": "Taciturn and cold; values discipline and never looks down on the weak."
+   },
+   "values": {
+    "ko": "규율, 조국, 약속한 것은 반드시 지킨다는 것",
+    "en": "Discipline, motherland, and keeping one’s word"
+   },
+   "family": {
+    "ko": "전직 군인인 아버지, 어머니, 전직 레슬링 선수인 남동생.",
+    "en": "Ex-military father, mother, younger brother (former wrestler)."
+   },
+   "background": {
+    "ko": "군인 아버지 밑에서 자라 삼보와 유도를 병행했다. 20대에 군 복무를 마치고 프로 무대에 섰다.",
+    "en": "Raised by a military father, trained Sambo and Judo together, served in the army, then turned pro."
+   },
+   "occupation": {
+    "ko": "컴뱃삼보 선수 겸 경비 회사 팀장",
+    "en": "Combat Sambo athlete and security team leader"
+   },
+   "economicStatus": {
+    "ko": "중산층 — 안정적이나 은퇴 후 계획을 고민한다.",
+    "en": "Middle class; stable but planning for retirement."
+   },
+   "primaryArt": {
+    "ko": "컴뱃삼보",
+    "en": "Combat Sambo"
+   },
+   "secondaryArt": {
+    "ko": "유도, 그레코로만 레슬링",
+    "en": "Judo, Greco-Roman wrestling"
+   },
+   "master": {
+    "ko": "세르게이 볼코프 대위(아버지)",
+    "en": "Captain Sergey Volkov (father)"
+   },
+   "dojo": {
+    "ko": "네바 컴뱃삼보 클럽 (상트페테르부르크)",
+    "en": "Neva Combat Sambo Club (Saint Petersburg)"
+   },
+   "rival": {
+    "ko": "아룬",
+    "en": "Arun"
+   },
+   "friends": [
+    {
+     "ko": "카미야 렌",
+     "en": "Ren Kamiya"
+    }
+   ],
+   "enemies": [
+    {
+     "ko": "도장 후원을 끊은 올리가르히 아브라모프",
+     "en": "Oligarch Abramov, who cut the club’s funding"
+    }
+   ],
+   "lifeGoal": {
+    "ko": "컴뱃삼보 세계 챔피언 방어전을 성공시키고 후배들을 위한 클럽을 세운다.",
+    "en": "Defend the Combat Sambo world title and build a club for the next generation."
+   },
+   "startReason": {
+    "ko": "후원이 끊긴 클럽을 살리기 위해 상금이 큰 프로 대회에 나선다.",
+    "en": "Entered high-purse pro events to save his defunded club."
+   },
+   "pastFailure": {
+    "ko": "세계 대회 결승에서 어깨 탈구로 기권패했다.",
+    "en": "Lost a world final by submission after a shoulder dislocation."
+   },
+   "secret": {
+    "ko": "은퇴 후 클럽을 물려받겠다는 약속을 동생과 다투고 있다.",
+    "en": "Argues with his brother over who will inherit the club."
+   },
+   "innerConflict": {
+    "ko": "규율과 승리 사이에서, 때로 규칙을 넘는 것이 정당한지 고민한다.",
+    "en": "Questions whether breaking rules is ever justified in the name of discipline."
+   },
+   "speechStyle": {
+    "ko": "짧고 무거운 반말. “끝내자.” “한 번 더.”",
+    "en": "Short, heavy speech: “Finish it.” “Once more.”"
+   },
+   "voiceProfile": {
+    "voice": "Charon (남성, 차분함)",
+    "enVoice": "Charon",
+    "pitch": "low",
+    "speed": "slow",
+    "slot": "assets/audio/character/mikhail_*.mp3",
+    "v01Status": "NOT_RECORDED (v0.1 DATA_READY)"
+   },
+   "entrance": {
+    "ko": "재킷 지퍼를 끝까지 올리고, 벨트를 한 번 당긴 뒤 고개를 꺾는다.",
+    "en": "Zips his jacket to the top, tugs his belt once, and cracks his neck."
+   },
+   "victoryPose": {
+    "ko": "두 팔을 교차해 가슴에 대고 고개를 한 번 숙인다.",
+    "en": "Crosses his arms over his chest and gives a single nod."
+   },
+   "defeatPose": {
+    "ko": "무릎을 꿇고 주먹으로 바닥을 한 번 친다.",
+    "en": "Drops to one knee and strikes the floor once with his fist."
+   },
+   "costume": {
+    "ko": "남색 컴뱃삼보 재킷, 붉은 벨트, 검은 삼보 슈즈",
+    "en": "Navy Combat Sambo jacket, red belt, black sambo shoes"
+   },
+   "combatStyle": {
+    "ko": "강력한 강타와 태클, 메치기 연계. 느리지만 체력과 방어가 매우 높다.",
+    "en": "Power strikes, tackles, throw chains. Slow, but very high stamina and defense."
+   },
+   "combatAI": {
+    "archetype": "defensive",
+    "archetypeKo": "방어형",
+    "react": "slow",
+    "patterns": [
+     "가드 후 잡기 → 메치기",
+     "강타 견제"
+    ]
+   },
+   "personalStory": {
+    "ko": "v0.1: DATA_READY — 스토리 개요 훅만 수록.",
+    "en": "v0.1: DATA_READY — outline hook only."
+   },
+   "branchConditions": [
+    "CH03 선택: 후원 재계약 → flag sponsor_deal",
+    "CH06 선택: 동생과 클럽 상속 합의 → flag share_club"
+   ],
+   "multiEndings": [
+    "ending_mikhail_title (목표 달성)",
+    "ending_mikhail_club (실패 후 새로운 출발)",
+    "ending_mikhail_hidden_brother (숨겨진 결말 — 형제의 클럽)"
+   ],
+   "gameplay": {
+    "status": "DATA_READY",
+    "hp": 1150,
+    "walkF": 2.95,
+    "walkB": 2.5,
+    "power": 1.16,
+    "speed": 0.84,
+    "defense": 1.12,
+    "reachMul": 1.03,
+    "sprite": null,
+    "portrait": null,
+    "colors": {
+     "primary": "#8fc7ff",
+     "accent": "#ff4d3d",
+     "deep": "#122a5a"
+    },
+    "aura": "frost",
+    "aiDeck": [
+     "defensive",
+     "grappler"
+    ]
+   }
+  }
+ ]
+}

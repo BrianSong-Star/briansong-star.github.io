@@ -1,0 +1,1282 @@
+{
+ "schemaVersion": "1.0",
+ "articles": [
+  "Article 7 — character story system",
+  "Article 8 — relationships"
+ ],
+ "longTermChapterTarget": 10,
+ "v01ChapterCount": 3,
+ "v01EndingCountPerCharacter": 3,
+ "speakers": {
+  "narrator": {
+   "ko": "나레이션",
+   "en": "Narrator"
+  },
+  "doyun": {
+   "ko": "강도윤",
+   "en": "Kang Doyun"
+  },
+  "ren": {
+   "ko": "카미야 렌",
+   "en": "Ren Kamiya"
+  },
+  "father": {
+   "ko": "강태섭 (아버지)",
+   "en": "Kang Taeseob (Father)"
+  },
+  "grayson": {
+   "ko": "빅터 그레이슨",
+   "en": "Victor Grayson"
+  },
+  "shiori": {
+   "ko": "카미야 시오리 (여동생)",
+   "en": "Shiori Kamiya (Sister)"
+  },
+  "oh": {
+   "ko": "오성재",
+   "en": "Oh Seongjae"
+  },
+  "arun": {
+   "ko": "아룬",
+   "en": "Arun"
+  },
+  "rafael": {
+   "ko": "하파엘 코스타",
+   "en": "Rafael Costa"
+  },
+  "mikhail": {
+   "ko": "미하일 볼코프",
+   "en": "Mikhail Volkov"
+  }
+ },
+ "characters": {
+  "doyun": {
+   "status": "PLAYABLE",
+   "chapters": [
+    {
+     "id": "doyun_ch01",
+     "no": 1,
+     "bg": "dojang",
+     "title": {
+      "ko": "제1장 · 노원의 마지막 도장",
+      "en": "CH 01 · The Last Dojang in Nowon"
+     },
+     "summary": {
+      "ko": "아버지의 도장이 문을 닫는다. 도윤은 첫 프로 무대에 선다.",
+      "en": "His father’s dojang closes. Doyun steps onto his first pro stage."
+     },
+     "nodes": [
+      {
+       "id": "d1",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "서울 노원구, 골목 끝 낡은 태권도장. 해가 진 뒤에도 도윤은 혼자 발차기를 췄다.",
+        "en": "A worn Taekwondo dojang at the end of an alley in Nowon, Seoul. After sunset, Doyun kicks alone."
+       }
+      },
+      {
+       "id": "d2",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "아버지, 오늘도 도장 문은 안 여시는 거예요?",
+        "en": "Father, the dojang doors are closed again today?"
+       }
+      },
+      {
+       "id": "d3",
+       "type": "line",
+       "speaker": "father",
+       "text": {
+        "ko": "임대료가 또 밀렸다. 네가 프로 무대에 서서 상금을 벌어 와야 한다.",
+        "en": "The rent is late again. You have to step on the pro stage and win prize money."
+       }
+      },
+      {
+       "id": "d4",
+       "type": "choice",
+       "prompt": {
+        "ko": "아버지의 말에 어떻게 답할까?",
+        "en": "How do you answer your father?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "“도장은 제가 꼭 다시 세우겠습니다.”",
+          "en": "“I will reopen this dojang myself.”"
+         },
+         "effects": {
+          "flags": [
+           "keep_dojo"
+          ],
+          "mastery": [
+           [
+            "taekwondo",
+            20
+           ]
+          ]
+         },
+         "next": "d5"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "“…도복 챙기겠습니다.”",
+          "en": "“…I’ll get my dobok.”"
+         },
+         "effects": {
+          "flags": [
+           "silent_start"
+          ],
+          "mastery": [
+           [
+            "taekwondo",
+            12
+           ]
+          ]
+         },
+         "next": "d5"
+        },
+        {
+         "id": "c",
+         "text": {
+          "ko": "“빚부터 갚겠습니다. 방법을 가리지 않고요.”",
+          "en": "“I’ll clear the debt first. Whatever it takes.”"
+         },
+         "effects": {
+          "flags": [
+           "debt_first"
+          ]
+         },
+         "next": "d5"
+        }
+       ]
+      },
+      {
+       "id": "d5",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "그날 밤, 은퇴한 심판 오성재가 낡은 명함을 놓고 갔다. “서울 옥상 리그, 이번 주.”",
+        "en": "That night retired referee Oh Seongjae left a worn card: “Seoul Rooftop League, this week.”"
+       }
+      },
+      {
+       "id": "d6",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "한 번 서면 물러서지 않는다. 그게 우리 도장이 가르친 것이니까.",
+        "en": "Once I stand, I don’t step back. That’s what our dojang taught me."
+       }
+      },
+      {
+       "id": "d7",
+       "type": "battle",
+       "opponent": "ren",
+       "stage": "seoul-rooftop",
+       "difficulty": "easy",
+       "aiArchetype": "agg",
+       "prompt": {
+        "ko": "서울 야간 옥상 경기장 — 첫 상대는 오사카에서 온 카미야 렌.",
+        "en": "Seoul Night Rooftop Arena — first opponent: Ren Kamiya from Osaka."
+       },
+       "winNext": "d8",
+       "loseNext": "d9"
+      },
+      {
+       "id": "d8",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "이겼다… 하지만 렌의 눈빛은 아직 끝을 말하지 않았다.",
+        "en": "I won… but Ren’s eyes said this was far from over."
+       }
+      },
+      {
+       "id": "d9",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "무릎이 떨린다. 그래도 내일 다시 서야 한다.",
+        "en": "My knees are shaking. Still, I have to stand again tomorrow."
+       }
+      }
+     ]
+    },
+    {
+     "id": "doyun_ch02",
+     "no": 2,
+     "bg": "rooftop",
+     "title": {
+      "ko": "제2장 · 옥상 위의 첫 도전",
+      "en": "CH 02 · First Challenge on the Rooftop"
+     },
+     "summary": {
+      "ko": "비 내리는 옥상에서 렌과 다시 마주 선다. 존중이냐 도발이냐.",
+      "en": "Facing Ren again on the rainy rooftop: respect or provocation?"
+     },
+     "nodes": [
+      {
+       "id": "d10",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "비가 내리는 서울 야간 옥상. 붉은 등불 아래 두 사람이 마주 섰다.",
+        "en": "Rain over a Seoul rooftop at night. Two fighters face each other under red lanterns."
+       }
+      },
+      {
+       "id": "d11",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "당신의 잽은 빠르군. 하지만 마음이 급해 보이는군.",
+        "en": "Your jab is fast. But your heart looks rushed."
+       }
+      },
+      {
+       "id": "d12",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "빚 때문이 아닙니다. 약속 때문에 급한 겁니다.",
+        "en": "Not because of debt. Because of a promise."
+       }
+      },
+      {
+       "id": "d13",
+       "type": "choice",
+       "prompt": {
+        "ko": "렌에게 어떻게 답할 것인가?",
+        "en": "How do you answer Ren?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "렌의 수련을 존중하며 배움을 청한다.",
+          "en": "Respect his training and ask to learn."
+         },
+         "effects": {
+          "flags": [
+           "bond_started"
+          ],
+          "mastery": [
+           [
+            "taekwondo",
+            10
+           ]
+          ],
+          "rel": [
+           [
+            "doyun",
+            "ren",
+            "respect",
+            8
+           ],
+           [
+            "doyun",
+            "ren",
+            "affection",
+            3
+           ],
+           [
+            "ren",
+            "doyun",
+            "respect",
+            5
+           ],
+           [
+            "ren",
+            "doyun",
+            "affection",
+            4
+           ]
+          ]
+         },
+         "next": "d14"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "“도발이라면 받아 주겠습니다.”",
+          "en": "“If that’s a challenge, I accept.”"
+         },
+         "effects": {
+          "flags": [
+           "hot_head"
+          ],
+          "rel": [
+           [
+            "doyun",
+            "ren",
+            "rivalry",
+            10
+           ],
+           [
+            "doyun",
+            "ren",
+            "respect",
+            -2
+           ],
+           [
+            "ren",
+            "doyun",
+            "rivalry",
+            8
+           ]
+          ]
+         },
+         "next": "d14"
+        },
+        {
+         "id": "c",
+         "text": {
+          "ko": "말없이 머리띠를 고쳐 맨다.",
+          "en": "Silently retie his headband."
+         },
+         "effects": {
+          "flags": [
+           "silent_focus"
+          ],
+          "mastery": [
+           [
+            "taekwondo",
+            12
+           ]
+          ]
+         },
+         "next": "d14"
+        }
+       ]
+      },
+      {
+       "id": "d14",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "5년 전 세계선수권에서 나는 심판이 못 본 것을 보았다. …당신은 끝까지 정면으로 오겠는가.",
+        "en": "Five years ago at the world championship I saw what the referee missed. Will you keep coming straight at me to the end?"
+       }
+      },
+      {
+       "id": "d15",
+       "type": "battle",
+       "opponent": "ren",
+       "stage": "seoul-rooftop",
+       "difficulty": "normal",
+       "aiArchetype": "counter",
+       "prompt": {
+        "ko": "옥상 리그 2회전 — 카미야 렌",
+        "en": "Rooftop League Round 2 — Ren Kamiya"
+       },
+       "winNext": "d16",
+       "loseNext": "d17"
+      },
+      {
+       "id": "d16",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "아직 부족하다. 다음에는 이 사람의 전부를 받아낼 것이다.",
+        "en": "Still not enough. Next time I’ll take everything he has."
+       }
+      },
+      {
+       "id": "d17",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "발이 무겁다. 하지만 도장으로 돌아갈 이유는 더 무겁다.",
+        "en": "My legs are heavy. But my reason to return to the dojang is heavier."
+       }
+      }
+     ]
+    },
+    {
+     "id": "doyun_ch03",
+     "no": 3,
+     "bg": "city",
+     "title": {
+      "ko": "제3장 · 중요한 선택",
+      "en": "CH 03 · The Choice That Matters"
+     },
+     "summary": {
+      "ko": "결승 전날, 그레이슨의 유혹. 그리고 렌의 손을 잡을 것인가.",
+      "en": "The night before the final: Grayson’s offer, and whether to take Ren’s hand."
+     },
+     "nodes": [
+      {
+       "id": "d18",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "결승 전날 밤. IWF 집행위원 빅터 그레이슨이 어두운 골목에서 도윤을 불렀다.",
+        "en": "The night before the final. IWF executive Victor Grayson calls Doyun into a dark alley."
+       }
+      },
+      {
+       "id": "d19",
+       "type": "line",
+       "speaker": "grayson",
+       "text": {
+        "ko": "결승에서 져 주시면 빚을 모두 탕감해 드리죠. 도장도 되찾으시고요.",
+        "en": "Take a dive in the final and your debt disappears. You’ll get your dojang back too."
+       }
+      },
+      {
+       "id": "d20",
+       "type": "choice",
+       "prompt": {
+        "ko": "유혹의 제안을 받아들이겠는가?",
+        "en": "Do you accept the offer?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "거절한다. 정공법으로 증명하겠다.",
+          "en": "Refuse. Prove it the honest way."
+         },
+         "effects": {
+          "flags": [
+           "clean_win"
+          ],
+          "rel": [
+           [
+            "doyun",
+            "ren",
+            "respect",
+            5
+           ]
+          ]
+         },
+         "next": "d21"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "일단 들은 척한다.",
+          "en": "Pretend to listen for now."
+         },
+         "effects": {
+          "flags": [
+           "listen_trap"
+          ]
+         },
+         "next": "d21"
+        }
+       ]
+      },
+      {
+       "id": "d21",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "…그 제안, 나도 받았다. 정직하게 끝까지 서겠는가.",
+        "en": "…I was offered the same. Will you stand honestly to the end?"
+       }
+      },
+      {
+       "id": "d22",
+       "type": "choice",
+       "prompt": {
+        "ko": "렌의 손을 잡겠는가?",
+        "en": "Do you take Ren’s hand?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "렌과 함께 과거 사고의 진실을 밝히자.",
+          "en": "Expose the truth of the old incident together with Ren."
+         },
+         "effects": {
+          "flags": [
+           "bond_ren"
+          ],
+          "rel": [
+           [
+            "doyun",
+            "ren",
+            "trust",
+            10
+           ],
+           [
+            "doyun",
+            "ren",
+            "respect",
+            6
+           ],
+           [
+            "doyun",
+            "ren",
+            "affection",
+            4
+           ],
+           [
+            "ren",
+            "doyun",
+            "trust",
+            10
+           ],
+           [
+            "ren",
+            "doyun",
+            "respect",
+            6
+           ],
+           [
+            "ren",
+            "doyun",
+            "affection",
+            4
+           ]
+          ]
+         },
+         "next": "d23"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "“혼자서 증명하겠습니다.”",
+          "en": "“I’ll prove it on my own.”"
+         },
+         "effects": {
+          "flags": [
+           "solo_path"
+          ],
+          "rel": [
+           [
+            "doyun",
+            "ren",
+            "rivalry",
+            5
+           ],
+           [
+            "ren",
+            "doyun",
+            "rivalry",
+            4
+           ]
+          ]
+         },
+         "next": "d23"
+        }
+       ]
+      },
+      {
+       "id": "d23",
+       "type": "battle",
+       "opponent": "ren",
+       "stage": "seoul-rooftop",
+       "difficulty": "hard",
+       "aiArchetype": "pressure",
+       "prompt": {
+        "ko": "서울 옥상 리그 결승 — 강도윤 vs 카미야 렌",
+        "en": "Seoul Rooftop League Final — Doyun vs Ren"
+       },
+       "winNext": "d24",
+       "loseNext": "d25"
+      },
+      {
+       "id": "d24",
+       "type": "ending",
+       "ending": "auto"
+      },
+      {
+       "id": "d25",
+       "type": "ending",
+       "ending": "ending_doyun_rebuild"
+      }
+     ]
+    }
+   ],
+   "endings": [
+    {
+     "id": "ending_doyun_hidden_fire",
+     "type": "hidden",
+     "title": {
+      "ko": "숨겨진 결말 · 옛 도장의 불씨",
+      "en": "Hidden Ending · Ember of the Old Dojang"
+     },
+     "text": {
+      "ko": "도윤과 렌은 나란히 증언대에 섰다. 그레이슨은 몰락했고, 두 사람은 노원의 옛 도장을 함께 다시 열었다. 태권도와 극진이 한 지붕 아래서 아이들을 가르친다. 이름은 “불씨 체육관”.",
+      "en": "Doyun and Ren testified side by side. Grayson fell, and the two reopened the old Nowon dojang together — Taekwondo and Kyokushin teaching children under one roof: “Ember Gym.”"
+     },
+     "require": {
+      "allFlags": [
+       "bond_started",
+       "bond_ren",
+       "clean_win"
+      ]
+     }
+    },
+    {
+     "id": "ending_doyun_champion",
+     "type": "goal",
+     "title": {
+      "ko": "목표 달성 엔딩 · 세계 무대의 태극",
+      "en": "Goal Ending · Taegeuk on the World Stage"
+     },
+     "text": {
+      "ko": "정직한 승리였다. 도윤은 옥상 리그 상금으로 빚을 갚고 IWF 세계선수권 출전권을 얻었다. 아버지의 도장 간판이 다시 불을 밝힌다.",
+      "en": "An honest victory. Doyun cleared the debt with the league prize and earned an IWF world championship berth. His father’s dojang sign lights up again."
+     },
+     "require": {
+      "allFlags": [
+       "clean_win"
+      ]
+     }
+    },
+    {
+     "id": "ending_doyun_rebuild",
+     "type": "failure_new_start",
+     "title": {
+      "ko": "실패 후 새로운 출발 · 다시 서는 법",
+      "en": "Failure & New Start · How to Stand Again"
+     },
+     "text": {
+      "ko": "벨트는 멀어졌다. 그러나 도윤은 도장으로 돌아가 아이들을 가르치며 기본기를 다시 다졌다. “다음엔 이긴다.” 발차기 소리가 골목에 다시 울린다.",
+      "en": "The belt slipped away. But Doyun returned to the dojang, taught the kids, and rebuilt his fundamentals. “Next time I win.” The sound of kicks echoes down the alley again."
+     },
+     "require": {
+      "default": true
+     }
+    }
+   ]
+  },
+  "ren": {
+   "status": "PLAYABLE",
+   "chapters": [
+    {
+     "id": "ren_ch01",
+     "no": 1,
+     "bg": "dojang",
+     "title": {
+      "ko": "제1장 · 사카이의 도장",
+      "en": "CH 01 · The Dojo in Sakai"
+     },
+     "summary": {
+      "ko": "삼촌이 남긴 도장과 이름. 렌은 서울로 향한다.",
+      "en": "An inherited dojo and name. Ren heads for Seoul."
+     },
+     "nodes": [
+      {
+       "id": "r1",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "오사카 사카이의 작은 극진 도장. 렌은 삼촌의 빈 사범석을 매일 닦는다.",
+        "en": "A small Kyokushin dojo in Sakai, Osaka. Ren polishes his late uncle’s empty instructor seat every day."
+       }
+      },
+      {
+       "id": "r2",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "삼촌. 도장은 제가 지켰습니다. 이제 그 이름을 되찾을 차례입니다.",
+        "en": "Uncle. I kept the dojo. Now it is time to reclaim its name."
+       }
+      },
+      {
+       "id": "r3",
+       "type": "line",
+       "speaker": "shiori",
+       "text": {
+        "ko": "오빠, 이번 대회에 또 그 집행위원이 나온대. 조심해.",
+        "en": "Brother, that executive is appearing again. Be careful."
+       }
+      },
+      {
+       "id": "r4",
+       "type": "choice",
+       "prompt": {
+        "ko": "동생의 말에 어떻게 답할까?",
+        "en": "How do you answer your sister?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "영상 원본을 챙긴다.",
+          "en": "Pack the original footage."
+         },
+         "effects": {
+          "flags": [
+           "keep_evidence"
+          ],
+          "mastery": [
+           [
+            "kyokushin",
+            15
+           ]
+          ]
+         },
+         "next": "r5"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "먼저 몸을 만든다. 증거는 나중이다.",
+          "en": "Sharpen the body first; evidence later."
+         },
+         "effects": {
+          "flags": [
+           "train_first"
+          ],
+          "mastery": [
+           [
+            "kyokushin",
+            20
+           ]
+          ]
+         },
+         "next": "r5"
+        },
+        {
+         "id": "c",
+         "text": {
+          "ko": "그레이슨을 직접 만나겠다고 한다.",
+          "en": "Say you will meet Grayson face to face."
+         },
+         "effects": {
+          "flags": [
+           "confront_early"
+          ]
+         },
+         "next": "r5"
+        }
+       ]
+      },
+      {
+       "id": "r5",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "그날 밤 오래된 봉투가 도착했다. 서울 옥상 리그 초청장이었다.",
+        "en": "That night an old envelope arrived: an invitation to the Seoul Rooftop League."
+       }
+      },
+      {
+       "id": "r6",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "도윤… 내가 아직 서 있다는 것을 보여 주지.",
+        "en": "Doyun… I’ll show him I’m still standing."
+       }
+      },
+      {
+       "id": "r7",
+       "type": "battle",
+       "opponent": "doyun",
+       "stage": "seoul-rooftop",
+       "difficulty": "easy",
+       "aiArchetype": "pressure",
+       "prompt": {
+        "ko": "서울 옥상 리그 개막전 — 카미야 렌 vs 강도윤",
+        "en": "Seoul Rooftop League Opener — Ren vs Doyun"
+       },
+       "winNext": "r8",
+       "loseNext": "r9"
+      },
+      {
+       "id": "r8",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "주먹이 가볍지군. …하지만 아직 진심을 보지 못했다.",
+        "en": "His fists are light. …But I have yet to see his true resolve."
+       }
+      },
+      {
+       "id": "r9",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "이 정도로 무너지지 않는다. 도장으로 돌아가 다시 단련한다.",
+        "en": "I won’t fall to this. I’ll return to the dojo and train again."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ren_ch02",
+     "no": 2,
+     "bg": "rooftop",
+     "title": {
+      "ko": "제2장 · 서울의 밤",
+      "en": "CH 02 · Night in Seoul"
+     },
+     "summary": {
+      "ko": "젖은 옥상에서 도윤의 눈을 읽는다. 증거를 어떻게 쓸 것인가.",
+      "en": "Reading Doyun’s eyes on the wet rooftop. How to use the evidence?"
+     },
+     "nodes": [
+      {
+       "id": "r10",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "서울 야간 옥상, 붉은 등불과 젖은 바닥. 렌은 상대의 눈을 먼저 읽는다.",
+        "en": "Seoul rooftop, red lanterns and wet floor. Ren reads his opponent’s eyes first."
+       }
+      },
+      {
+       "id": "r11",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "렌 씨, 저는 정면으로만 갑니다.",
+        "en": "Ren, I only come straight ahead."
+       }
+      },
+      {
+       "id": "r12",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "정면이라… 그 말을 지킬 수 있는 자만이 끝까지 선다.",
+        "en": "Straight ahead… Only those who can keep that word stand to the end."
+       }
+      },
+      {
+       "id": "r13",
+       "type": "choice",
+       "prompt": {
+        "ko": "도윤에게 어떻게 답할 것인가?",
+        "en": "How do you respond to Doyun?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "그의 기본기를 인정하고 한 수를 청한다.",
+          "en": "Acknowledge his fundamentals and ask for a bout."
+         },
+         "effects": {
+          "flags": [
+           "respect_doyun"
+          ],
+          "mastery": [
+           [
+            "kyokushin",
+            10
+           ]
+          ],
+          "rel": [
+           [
+            "ren",
+            "doyun",
+            "respect",
+            8
+           ],
+           [
+            "ren",
+            "doyun",
+            "affection",
+            3
+           ],
+           [
+            "doyun",
+            "ren",
+            "affection",
+            3
+           ],
+           [
+            "doyun",
+            "ren",
+            "respect",
+            4
+           ]
+          ]
+         },
+         "next": "r14"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "아직 증거를 어떻게 쓸지 고민한다.",
+          "en": "Still troubled over how to use the evidence."
+         },
+         "effects": {
+          "flags": [
+           "hesitate_evidence"
+          ]
+         },
+         "next": "r14"
+        },
+        {
+         "id": "c",
+         "text": {
+          "ko": "“무대 위에서만 말하지.”",
+          "en": "“We speak only in the ring.”"
+         },
+         "effects": {
+          "flags": [
+           "ring_only"
+          ]
+         },
+         "next": "r14"
+        }
+       ]
+      },
+      {
+       "id": "r14",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "렌은 5년 전 영상 원본을 품고 있다. 공개하면 도장도 이름도 잃을 수 있다.",
+        "en": "Ren still carries the original footage. Revealing it could cost him the dojo and the name."
+       }
+      },
+      {
+       "id": "r15",
+       "type": "battle",
+       "opponent": "doyun",
+       "stage": "seoul-rooftop",
+       "difficulty": "normal",
+       "aiArchetype": "pressure",
+       "prompt": {
+        "ko": "옥상 리그 2회전 — 카미야 렌 vs 강도윤",
+        "en": "Rooftop League Round 2 — Ren vs Doyun"
+       },
+       "winNext": "r16",
+       "loseNext": "r17"
+      },
+      {
+       "id": "r16",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "…그래. 이 정도여야 한 번 더 받아 줄 수 있다.",
+        "en": "…Yes. This is enough to earn another bout."
+       }
+      },
+      {
+       "id": "r17",
+       "type": "line",
+       "speaker": "ren",
+       "text": {
+        "ko": "패배는 익숙하다. 그러나 이번에는 물러나지 않는다.",
+        "en": "Defeat is familiar. But this time I do not step back."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ren_ch03",
+     "no": 3,
+     "bg": "city",
+     "title": {
+      "ko": "제3장 · 진실의 값",
+      "en": "CH 03 · The Price of Truth"
+     },
+     "summary": {
+      "ko": "그레이슨이 영상 원본을 요구한다. 진실을 밝힐 것인가.",
+      "en": "Grayson demands the footage. Will Ren expose the truth?"
+     },
+     "nodes": [
+      {
+       "id": "r18",
+       "type": "line",
+       "speaker": "narrator",
+       "text": {
+        "ko": "결승 전날, 빅터 그레이슨이 렌에게 영상 원본을 넘기라고 한다.",
+        "en": "The night before the final, Victor Grayson demands Ren hand over the original footage."
+       }
+      },
+      {
+       "id": "r19",
+       "type": "line",
+       "speaker": "grayson",
+       "text": {
+        "ko": "그 영상은 내 경력을 끝장낼 수 있지. 조용히 넘기면 도장 부채를 대신 갚아 주겠네.",
+        "en": "That footage could end my career. Hand it over quietly and I’ll pay off the dojo’s debt."
+       }
+      },
+      {
+       "id": "r20",
+       "type": "choice",
+       "prompt": {
+        "ko": "그레이슨에게 어떻게 맞서겠는가?",
+        "en": "How do you stand against Grayson?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "정면으로 거절하고 증언하겠다.",
+          "en": "Refuse outright and testify."
+         },
+         "effects": {
+          "flags": [
+           "defy_grayson"
+          ],
+          "rel": [
+           [
+            "ren",
+            "doyun",
+            "trust",
+            6
+           ]
+          ]
+         },
+         "next": "r21"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "넘기는 척하고 복사본을 남긴다.",
+          "en": "Pretend to hand it over, keep a copy."
+         },
+         "effects": {
+          "flags": [
+           "copy_trick"
+          ]
+         },
+         "next": "r21"
+        }
+       ]
+      },
+      {
+       "id": "r21",
+       "type": "line",
+       "speaker": "doyun",
+       "text": {
+        "ko": "렌 씨. 저도 제 도장을 빚 때문에 잃을 뻔했습니다. 함께 갑시다.",
+        "en": "Ren. I almost lost my dojang to debt too. Let’s go together."
+       }
+      },
+      {
+       "id": "r22",
+       "type": "choice",
+       "prompt": {
+        "ko": "도윤과 함께 증언하겠는가?",
+        "en": "Will you testify together with Doyun?"
+       },
+       "options": [
+        {
+         "id": "a",
+         "text": {
+          "ko": "함께 증언한다.",
+          "en": "Testify together."
+         },
+         "effects": {
+          "flags": [
+           "testify_together"
+          ],
+          "rel": [
+           [
+            "ren",
+            "doyun",
+            "trust",
+            10
+           ],
+           [
+            "ren",
+            "doyun",
+            "respect",
+            6
+           ],
+           [
+            "ren",
+            "doyun",
+            "affection",
+            4
+           ],
+           [
+            "doyun",
+            "ren",
+            "trust",
+            10
+           ],
+           [
+            "doyun",
+            "ren",
+            "respect",
+            6
+           ],
+           [
+            "doyun",
+            "ren",
+            "affection",
+            4
+           ]
+          ]
+         },
+         "next": "r23"
+        },
+        {
+         "id": "b",
+         "text": {
+          "ko": "“혼자서 끝내겠다.”",
+          "en": "“I’ll finish it alone.”"
+         },
+         "effects": {
+          "flags": [
+           "solo_truth"
+          ],
+          "rel": [
+           [
+            "ren",
+            "doyun",
+            "rivalry",
+            4
+           ]
+          ]
+         },
+         "next": "r23"
+        }
+       ]
+      },
+      {
+       "id": "r23",
+       "type": "battle",
+       "opponent": "doyun",
+       "stage": "seoul-rooftop",
+       "difficulty": "hard",
+       "aiArchetype": "counter",
+       "prompt": {
+        "ko": "서울 옥상 리그 결승 — 카미야 렌 vs 강도윤",
+        "en": "Seoul Rooftop League Final — Ren vs Doyun"
+       },
+       "winNext": "r24",
+       "loseNext": "r25"
+      },
+      {
+       "id": "r24",
+       "type": "ending",
+       "ending": "auto"
+      },
+      {
+       "id": "r25",
+       "type": "ending",
+       "ending": "ending_ren_dojo"
+      }
+     ]
+    }
+   ],
+   "endings": [
+    {
+     "id": "ending_ren_hidden_truth",
+     "type": "hidden",
+     "title": {
+      "ko": "숨겨진 결말 · 영상의 진실",
+      "en": "Hidden Ending · The Truth on Film"
+     },
+     "text": {
+      "ko": "원본 영상이 세계에 공개됐다. 렌과 도윤은 나란히 증언했고, 그레이슨은 IWF에서 쫓겨났다. 렌은 삼촌의 도장으로 돌아가 아이들에게 “정직하게 서는 법”을 가르친다. 벨트보다 무거운 것을 얻었다.",
+      "en": "The original footage went public. Ren and Doyun testified side by side, Grayson was expelled from the IWF, and Ren returned to his uncle’s dojo to teach children how to stand honestly. He gained something heavier than a belt."
+     },
+     "require": {
+      "allFlags": [
+       "keep_evidence",
+       "defy_grayson",
+       "testify_together"
+      ]
+     }
+    },
+    {
+     "id": "ending_ren_belt",
+     "type": "goal",
+     "title": {
+      "ko": "목표 달성 엔딩 · 극진의 벨트",
+      "en": "Goal Ending · The Kyokushin Belt"
+     },
+     "text": {
+      "ko": "렌은 정면으로 승부를 지켰다. 세계선수권 출전권과 함께 극진의 이름이 다시 빛났고, 도장 부채도 서서히 갚기 시작했다.",
+      "en": "Ren kept the bout honest to the end. With a world championship berth, the Kyokushin name shines again and the dojo’s debt slowly recedes."
+     },
+     "require": {
+      "allFlags": [
+       "defy_grayson"
+      ]
+     }
+    },
+    {
+     "id": "ending_ren_dojo",
+     "type": "failure_new_start",
+     "title": {
+      "ko": "실패 후 새로운 출발 · 도장으로",
+      "en": "Failure & New Start · Back to the Dojo"
+     },
+     "text": {
+      "ko": "결승의 벨트는 멀어졌다. 렌은 사카이의 도장으로 돌아가 벽의 낡은 액자를 닦고, 아이들 앞에 다시 섰다. “수련은 계속된다.”",
+      "en": "The final belt slipped away. Ren returned to the Sakai dojo, wiped the old frame on the wall, and stood before the children again. “Training continues.”"
+     },
+     "require": {
+      "default": true
+     }
+    }
+   ]
+  }
+ },
+ "outlineHooks": {
+  "arun": {
+   "status": "OUTLINE_ONLY",
+   "chapters": [
+    "CH01 방콕의 버스 보조",
+    "CH02 첫 링",
+    "CH03 은퇴한 챔피언의 눈",
+    "CH04 정강이의 비밀",
+    "CH05 승부 조작 제안",
+    "CH06 브로커 라차나",
+    "CH07 방콕 챔피언전",
+    "CH08 가족의 선택",
+    "CH09 세계 무대",
+    "CH10 집, 그리고 체육관"
+   ],
+   "endings": [
+    "ending_arun_house (목표 달성)",
+    "ending_arun_gym (실패 후 새로운 출발)",
+    "ending_arun_hidden_broker (숨겨진 결말)"
+   ]
+  },
+  "rafael": {
+   "status": "OUTLINE_ONLY",
+   "chapters": [
+    "CH01 리우의 세탁소",
+    "CH02 학비 대신 청소",
+    "CH03 음악에 맞춰",
+    "CH04 경매에 넘어간 도장",
+    "CH05 카포에이라의 밤",
+    "CH06 스승의 빚",
+    "CH07 테이크다운",
+    "CH08 개발업자 호샤",
+    "CH09 세계 서브미션 대회",
+    "CH10 아카데미"
+   ],
+   "endings": [
+    "ending_rafael_grader (목표 달성)",
+    "ending_rafael_academy (실패 후 새로운 출발)",
+    "ending_rafael_hidden_master (숨겨진 결말)"
+   ]
+  },
+  "mikhail": {
+   "status": "OUTLINE_ONLY",
+   "chapters": [
+    "CH01 상트페테르부르크의 겨울",
+    "CH02 삼보와 유도",
+    "CH03 복무",
+    "CH04 끊긴 후원",
+    "CH05 컴뱃삼보 첫 방어전",
+    "CH06 형제의 클럽",
+    "CH07 올리가르히의 조건",
+    "CH08 세계 타이틀전",
+    "CH09 규율과 승리",
+    "CH10 다음 세대"
+   ],
+   "endings": [
+    "ending_mikhail_title (목표 달성)",
+    "ending_mikhail_club (실패 후 새로운 출발)",
+    "ending_mikhail_hidden_brother (숨겨진 결말)"
+   ]
+  }
+ }
+}

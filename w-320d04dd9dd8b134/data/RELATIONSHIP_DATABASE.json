@@ -1,0 +1,401 @@
+{
+ "schemaVersion": "1.0",
+ "article": "Article 8 — shared world & character relationships",
+ "world": {
+  "federation": {
+   "ko": "세계 무술 연맹 (IWF · International World Fighting)",
+   "en": "International World Fighting (IWF)"
+  },
+  "governingBody": {
+   "ko": "IWF 집행위원회 — 집행위원 빅터 그레이슨이 실질 권한을 쥐고 있다.",
+   "en": "IWF Executive Committee, effectively controlled by executive Victor Grayson."
+  },
+  "incident": {
+   "ko": "제8회 세계선수권 준결승(5년 전)에서 발생한 의문의 반칙 사고. 렌은 유일한 목격자이며 영상 원본을 보관 중이다.",
+   "en": "The suspicious foul incident in the semifinal of the 8th World Championship (5 years ago). Ren is the sole witness and holds the original footage."
+  },
+  "tournaments": [
+   "서울 옥상 리그 (Seoul Rooftop League)",
+   "IWF 세계선수권",
+   "전국 체급별 선수권"
+  ],
+  "sponsors": [
+   "네바 컴뱃삼보 클럽 후원사",
+   "서울 옥상 체육관",
+   "코스타 주짓수 아카데미"
+  ],
+  "media": [
+   "무술 전문지 \"도(道) 리포트\"",
+   "IWF 공식 채널"
+  ],
+  "timeline": [
+   {
+    "when": "5년 전",
+    "event": {
+     "ko": "제8회 세계선수권 준결승 사고. 렌 판정패, 그레이슨이 사건 은폐에 관여.",
+     "en": "Semifinal incident at the 8th World Championship; Ren loses by decision, Grayson involved in a cover-up."
+    }
+   },
+   {
+    "when": "3년 전",
+    "event": {
+     "ko": "강도윤의 도장이 경영난으로 폐관.",
+     "en": "Kang Doyun’s dojang closes due to financial trouble."
+    }
+   },
+   {
+    "when": "현재",
+    "event": {
+     "ko": "서울 야간 옥상 경기장에서 옥상 리그가 열리고, 출전권을 걸고 다섯 선수가 모인다.",
+     "en": "The Rooftop League begins on the Seoul night rooftop arena, drawing five fighters."
+    }
+   }
+  ]
+ },
+ "statusTags": [
+  {
+   "id": "unknown",
+   "ko": "미확인",
+   "en": "Unknown"
+  },
+  {
+   "id": "acquaintance",
+   "ko": "지인",
+   "en": "Acquaintance"
+  },
+  {
+   "id": "colleague",
+   "ko": "동료",
+   "en": "Colleague"
+  },
+  {
+   "id": "friend",
+   "ko": "친구",
+   "en": "Friend"
+  },
+  {
+   "id": "bestfriend",
+   "ko": "절친",
+   "en": "Best Friend"
+  },
+  {
+   "id": "rival",
+   "ko": "라이벌",
+   "en": "Rival"
+  },
+  {
+   "id": "hostile",
+   "ko": "적대",
+   "en": "Hostile"
+  },
+  {
+   "id": "master",
+   "ko": "스승",
+   "en": "Master"
+  },
+  {
+   "id": "disciple",
+   "ko": "제자",
+   "en": "Disciple"
+  },
+  {
+   "id": "trust",
+   "ko": "신뢰",
+   "en": "Trust"
+  },
+  {
+   "id": "betrayal",
+   "ko": "배신",
+   "en": "Betrayal"
+  },
+  {
+   "id": "reconcile",
+   "ko": "화해",
+   "en": "Reconciliation"
+  }
+ ],
+ "metrics": [
+  {
+   "id": "affection",
+   "ko": "친밀도",
+   "en": "Affection",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "respect",
+   "ko": "존경도",
+   "en": "Respect",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "rivalry",
+   "ko": "경쟁심",
+   "en": "Rivalry",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "trust",
+   "ko": "신뢰도",
+   "en": "Trust",
+   "min": 0,
+   "max": 100
+  }
+ ],
+ "statusDerivation": [
+  {
+   "when": {
+    "metric": "trust",
+    "gte": 70,
+    "and": {
+     "metric": "affection",
+     "gte": 60
+    }
+   },
+   "status": "bestfriend"
+  },
+  {
+   "when": {
+    "metric": "rivalry",
+    "gte": 55
+   },
+   "status": "rival"
+  },
+  {
+   "when": {
+    "metric": "trust",
+    "gte": 45,
+    "and": {
+     "metric": "affection",
+     "gte": 35
+    }
+   },
+   "status": "friend"
+  },
+  {
+   "when": {
+    "metric": "affection",
+    "gte": 20,
+    "or": {
+     "metric": "respect",
+     "gte": 25
+    }
+   },
+   "status": "acquaintance"
+  },
+  {
+   "default": "unknown"
+  }
+ ],
+ "initialStatuses": {
+  "doyun": {
+   "ren": {
+    "affection": 8,
+    "respect": 22,
+    "rivalry": 38,
+    "trust": 10,
+    "status": "rival",
+    "note": "옥상 리그에서 처음 맞붙은 라이벌. 서로의 실력을 인정한다."
+   },
+   "arun": {
+    "affection": 15,
+    "respect": 20,
+    "rivalry": 8,
+    "trust": 15,
+    "status": "acquaintance",
+    "note": "국제 대회에서 인사만 나눈 사이."
+   },
+   "rafael": {
+    "affection": 32,
+    "respect": 30,
+    "rivalry": 5,
+    "trust": 30,
+    "status": "friend",
+    "note": "같은 체육관에서 훈련한 친구."
+   },
+   "mikhail": {
+    "affection": 10,
+    "respect": 20,
+    "rivalry": 12,
+    "trust": 12,
+    "status": "acquaintance",
+    "note": "렌을 통해 알게 된 사이."
+   }
+  },
+  "ren": {
+   "doyun": {
+    "affection": 8,
+    "respect": 24,
+    "rivalry": 36,
+    "trust": 10,
+    "status": "rival",
+    "note": "젊은 태권도 스트라이커. 마음에 드는 재목."
+   },
+   "arun": {
+    "affection": 14,
+    "respect": 22,
+    "rivalry": 10,
+    "trust": 16,
+    "status": "acquaintance",
+    "note": "무대에서 만난 동료 파이터."
+   },
+   "rafael": {
+    "affection": 20,
+    "respect": 24,
+    "rivalry": 6,
+    "trust": 20,
+    "status": "acquaintance",
+    "note": "서로의 수련 방식을 존중한다."
+   },
+   "mikhail": {
+    "affection": 35,
+    "respect": 36,
+    "rivalry": 4,
+    "trust": 34,
+    "status": "friend",
+    "note": "상트페테르부르크에서 함께 훈련한 친구."
+   }
+  },
+  "arun": {
+   "doyun": {
+    "affection": 16,
+    "respect": 20,
+    "rivalry": 8,
+    "trust": 16,
+    "status": "acquaintance",
+    "note": "이름만 아는 사이."
+   },
+   "ren": {
+    "affection": 12,
+    "respect": 24,
+    "rivalry": 10,
+    "trust": 14,
+    "status": "acquaintance",
+    "note": "존경하는 선배 파이터."
+   },
+   "rafael": {
+    "affection": 30,
+    "respect": 26,
+    "rivalry": 12,
+    "trust": 26,
+    "status": "friend",
+    "note": "같은 대회에서 친해진 친구."
+   },
+   "mikhail": {
+    "affection": 6,
+    "respect": 18,
+    "rivalry": 32,
+    "trust": 8,
+    "status": "rival",
+    "note": "강하고 차가운 상대."
+   }
+  },
+  "rafael": {
+   "doyun": {
+    "affection": 30,
+    "respect": 28,
+    "rivalry": 6,
+    "trust": 28,
+    "status": "friend",
+    "note": "함께 구슬땀을 흘린 친구."
+   },
+   "ren": {
+    "affection": 18,
+    "respect": 26,
+    "rivalry": 6,
+    "trust": 20,
+    "status": "acquaintance",
+    "note": "배울 것이 많은 선배."
+   },
+   "arun": {
+    "affection": 30,
+    "respect": 26,
+    "rivalry": 12,
+    "trust": 26,
+    "status": "friend",
+    "note": "리우의 밤을 함께 보낸 친구."
+   },
+   "mikhail": {
+    "affection": 10,
+    "respect": 22,
+    "rivalry": 10,
+    "trust": 14,
+    "status": "acquaintance",
+    "note": "대회에서 스친 사이."
+   }
+  },
+  "mikhail": {
+   "doyun": {
+    "affection": 10,
+    "respect": 18,
+    "rivalry": 12,
+    "trust": 12,
+    "status": "acquaintance",
+    "note": "젊은 선수."
+   },
+   "ren": {
+    "affection": 32,
+    "respect": 36,
+    "rivalry": 4,
+    "trust": 32,
+    "status": "friend",
+    "note": "오랜 훈련 동료."
+   },
+   "arun": {
+    "affection": 6,
+    "respect": 18,
+    "rivalry": 30,
+    "trust": 8,
+    "status": "rival",
+    "note": "링 위에서만 만나는 라이벌."
+   },
+   "rafael": {
+    "affection": 10,
+    "respect": 22,
+    "rivalry": 10,
+    "trust": 14,
+    "status": "acquaintance",
+    "note": "지구 반대편의 그래플러."
+   }
+  }
+ },
+ "characterIndex": [
+  {
+   "id": "doyun",
+   "name": {
+    "ko": "강도윤",
+    "en": "Kang Doyun"
+   }
+  },
+  {
+   "id": "ren",
+   "name": {
+    "ko": "카미야 렌",
+    "en": "Ren Kamiya"
+   }
+  },
+  {
+   "id": "arun",
+   "name": {
+    "ko": "아룬",
+    "en": "Arun"
+   }
+  },
+  {
+   "id": "rafael",
+   "name": {
+    "ko": "하파엘 코스타",
+    "en": "Rafael Costa"
+   }
+  },
+  {
+   "id": "mikhail",
+   "name": {
+    "ko": "미하일 볼코프",
+    "en": "Mikhail Volkov"
+   }
+  }
+ ]
+}
