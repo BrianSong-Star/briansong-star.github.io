@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v1.3">
+<meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v1.4">
 <title>WORLD MARTIAL ARTS : LEGACY</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=1.3">
+<link rel="stylesheet" href="css/style.css?v=1.4">
 </head>
 <body>
 <div id="app">
@@ -23,7 +23,7 @@
       <header class="hub-top">
         <div class="brand">
           <span class="b1">WORLD MARTIAL ARTS</span><span class="b2">LEGACY</span>
-          <span class="bver">v1.3</span>
+          <span class="bver">v1.4</span>
         </div>
         <nav id="tabs" class="tabs" aria-label="tabs">
           <button class="tab on" data-tab="fight" type="button" data-i18n="tabs.fight">대전</button>
@@ -84,6 +84,7 @@
       <div class="timer" id="timer">99</div>
       <div class="round-tag" id="roundTag">ROUND 1</div>
       <div class="bout-tag" id="boutTag"></div>
+      <div class="net-badge hidden" id="netBadge"></div>
     </div>
     <div class="hud-side p2">
       <div class="pcol">
@@ -176,6 +177,27 @@
     </div>
   </div>
 
+  <!-- ===================== Online 1:1 lobby (v1.4 WebRTC P2P) ===================== -->
+  <div id="netLobby" class="overlay net-overlay hidden" role="dialog" aria-modal="true" aria-label="Online 1:1">
+    <div class="net-card" id="netCard">
+      <div class="net-head">
+        <span class="label net-title" data-i18n="online.title">🌐 온라인 1:1 대전</span>
+        <span id="netPing" class="net-ping hidden"></span>
+        <button id="netClose" class="chip" type="button" data-i18n="online.leave">나가기</button>
+      </div>
+      <div id="netBody" class="net-body"></div>
+      <div class="tiny net-note" data-i18n="online.note">같은 Wi-Fi·일반 모바일 망에서 무료 P2P로 연결됩니다. 일부 회사 망·제한된 5G에서는 방화벽 때문에 연결이 안 될 수 있습니다.</div>
+    </div>
+  </div>
+
+  <!-- ===================== Online disconnect banner ===================== -->
+  <div id="netDc" class="overlay net-overlay net-dc hidden" role="alertdialog" aria-modal="true">
+    <div class="net-dc-card">
+      <div id="netDcTitle" class="net-dc-title" data-i18n="online.disconnect">상대 연결이 끊겼습니다</div>
+      <button id="netDcBtn" class="btn-primary" type="button" data-i18n="online.toLobby">로비로 돌아가기</button>
+    </div>
+  </div>
+
   <!-- ===================== Rotate hint (portrait guide) ===================== -->
   <div id="rotateHint" class="rotate-hint hidden" role="dialog" aria-label="rotate">
     <div class="rh-card">
@@ -193,15 +215,17 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=1.3"></script>
-<script src="js/assets.js?v=1.3"></script>
-<script src="js/audio.js?v=1.3"></script>
-<script src="js/input-adapter.js?v=1.3"></script>
-<script src="js/fighter.js?v=1.3"></script>
-<script src="js/ai.js?v=1.3"></script>
-<script src="js/game.js?v=1.3"></script>
-<script src="js/state.js?v=1.3"></script>
-<script src="js/ui.js?v=1.3"></script>
-<script src="js/main.js?v=1.3"></script>
+<script src="js/i18n.js?v=1.4"></script>
+<script src="js/assets.js?v=1.4"></script>
+<script src="js/audio.js?v=1.4"></script>
+<script src="js/input-adapter.js?v=1.4"></script>
+<script src="js/fighter.js?v=1.4"></script>
+<script src="js/ai.js?v=1.4"></script>
+<script src="js/game.js?v=1.4"></script>
+<script src="js/state.js?v=1.4"></script>
+<script src="vendor/peerjs.min.js?v=1.4"></script>
+<script src="js/netplay.js?v=1.4"></script>
+<script src="js/ui.js?v=1.4"></script>
+<script src="js/main.js?v=1.4"></script>
 </body>
 </html>
