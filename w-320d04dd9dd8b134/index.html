@@ -11,7 +11,7 @@
 <meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v0.1">
 <title>WORLD MARTIAL ARTS : LEGACY</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=1.1">
+<link rel="stylesheet" href="css/style.css?v=1.2">
 </head>
 <body>
 <div id="app">
@@ -119,25 +119,26 @@
     <label class="tp-toggle"><input type="checkbox" id="dummyGuardChk"><span data-i18n="combat.dummyGuard">더미 가드</span></label>
   </div>
 
-  <!-- ===================== Touch controls ===================== -->
+  <!-- ===================== Touch controls (v1.2 virtual analog stick + per-pointer multi-touch buttons) ===================== -->
   <div id="touch" class="touch">
-    <div id="dpad" class="dpad" aria-label="D-Pad">
+    <div id="dpad" class="dpad" aria-label="Virtual Stick">
+      <div class="dp-base"></div>
       <div class="dp-cell dp-up"></div>
       <div class="dp-cell dp-left"></div>
-      <div class="dp-core"></div>
       <div class="dp-cell dp-right"></div>
       <div class="dp-cell dp-down"></div>
       <span class="dp-arrow a-up">▲</span>
       <span class="dp-arrow a-left">◀</span>
       <span class="dp-arrow a-right">▶</span>
       <span class="dp-arrow a-down">▼</span>
+      <div id="dpKnob" class="dp-knob"></div>
     </div>
     <div id="actions" class="actions">
       <button class="abtn a-light" data-btn="light" type="button"><span class="lbl">약</span></button>
       <button class="abtn a-heavy" data-btn="heavy" type="button"><span class="lbl">강</span></button>
       <button class="abtn a-guard" data-btn="guard" type="button"><span class="lbl">가드</span></button>
       <button class="abtn a-grab" data-btn="grab" type="button"><span class="lbl">잡기</span></button>
-      <button class="abtn a-special" data-btn="special" type="button"><span class="lbl">필살</span></button>
+      <button class="abtn a-special" data-btn="special" type="button"><span class="sp-fill"></span><span class="lbl">필살</span><span class="sp-tag">50%</span></button>
     </div>
   </div>
 
@@ -192,15 +193,15 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=1.1"></script>
-<script src="js/assets.js?v=1.1"></script>
-<script src="js/audio.js?v=1.1"></script>
-<script src="js/input-adapter.js?v=1.1"></script>
-<script src="js/fighter.js?v=1.1"></script>
-<script src="js/ai.js?v=1.1"></script>
-<script src="js/game.js?v=1.1"></script>
-<script src="js/state.js?v=1.1"></script>
-<script src="js/ui.js?v=1.1"></script>
-<script src="js/main.js?v=1.1"></script>
+<script src="js/i18n.js?v=1.2"></script>
+<script src="js/assets.js?v=1.2"></script>
+<script src="js/audio.js?v=1.2"></script>
+<script src="js/input-adapter.js?v=1.2"></script>
+<script src="js/fighter.js?v=1.2"></script>
+<script src="js/ai.js?v=1.2"></script>
+<script src="js/game.js?v=1.2"></script>
+<script src="js/state.js?v=1.2"></script>
+<script src="js/ui.js?v=1.2"></script>
+<script src="js/main.js?v=1.2"></script>
 </body>
 </html>
