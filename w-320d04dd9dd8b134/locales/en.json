@@ -51,9 +51,10 @@
     "startSub": "Start Match",
     "keys1": "P1: WASD · F Light · G Heavy · H Guard · J Grab · K Special (50%+ gauge · 100% EX) · double-tap to dodge",
     "keys2": "2P: Arrows · U Light · I Heavy · O Guard · P Grab · [ Special (50%+ gauge · 100% EX) · double-tap dodge",
-    "arcadeNote": "Ladder: 4 bouts — v0.1 uses the 2 playable fighters with varied AI style/difficulty",
+    "arcadeNote": "Ladder: 4 bouts — v1.3 uses the 5 playable fighters with varied AI style/difficulty",
     "customSlotNote": "Custom fighters share the base visual slot in v0.1; stats, reach, speed and power apply.",
-    "roundsBestOf": "Best of 3 · 99 sec"
+    "roundsBestOf": "Best of 3 · 99 sec",
+    "rosterNote": "{n} playable fighters · v1.3 (unique styles & frame data)"
   },
   "combat": {
     "round": "ROUND",
