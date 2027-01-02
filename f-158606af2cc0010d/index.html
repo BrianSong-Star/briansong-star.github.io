@@ -11,7 +11,7 @@
 <meta name="description" content="IRON FIST — 아이언 피스트 2D 대전 격투">
 <title>IRON FIST — 아이언 피스트</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=1.3">
+<link rel="stylesheet" href="css/style.css?v=1.4">
 </head>
 <body>
 <div id="app">
@@ -33,7 +33,10 @@
     <div class="hud-center">
       <div class="timer" id="timer">99</div>
       <div class="round-tag" id="roundTag">ROUND 1</div>
-      <button id="rotHudBtn" class="rot-hud-btn phys-portrait-only" type="button" aria-label="가로 보기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg></button>
+      <div class="hud-tools">
+        <button id="mlHudBtn" class="hud-tool-btn" type="button" aria-label="기술표" title="기술표"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button>
+        <button id="rotHudBtn" class="rot-hud-btn hud-tool-btn phys-portrait-only" type="button" aria-label="가로 보기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg></button>
+      </div>
     </div>
     <div class="hud-side p2">
       <div class="pcol">
@@ -72,6 +75,20 @@
     </div>
   </div>
 
+  <!-- ============ Tutorial HUD card (v1.4) ============ -->
+  <div id="tutorial" class="tutorial hidden" aria-live="polite">
+    <div class="tut-card">
+      <div class="tut-num" id="tutNum">1/4</div>
+      <div class="tut-text">
+        <div class="tut-title" id="tutTitle">이동하기</div>
+        <div class="tut-desc" id="tutDesc">앞뒤로 움직여 보세요</div>
+      </div>
+      <div class="tut-dots" id="tutDots"><i></i><i></i><i></i><i></i></div>
+      <button id="tutSkip" class="tut-skip" type="button"><span data-i18n="tutSkip">건너뛰기</span></button>
+    </div>
+    <div id="tutBadge" class="tut-badge"></div>
+  </div>
+
   <!-- ============ Rotate hint (portrait) ============ -->
   <div id="rotateHint" class="rotate-hint hidden">
     <span class="rh-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="1.8"/><path d="M3 10l2-2 2 2M3 14l2 2 2-2"/></svg></span><span class="rh-text" id="rhText" data-i18n="rotateHint">가로로 돌리면 더 쾌적해요</span>
@@ -106,7 +123,6 @@
             </span>
             <span class="pickbadge" data-i18n="pickP1">P1 선택</span>
           </button>
-          <div class="vs">VS</div>
           <button class="fcard kai" data-fighter="kai" type="button">
             <img class="fcard-img" src="assets/portraits/kai.jpg" alt="카이">
             <span class="fcard-shade"></span>
@@ -117,6 +133,17 @@
             </span>
             <span class="pickbadge" data-i18n="pickP1">P1 선택</span>
           </button>
+          <button class="fcard linwei" data-fighter="linwei" type="button">
+            <img class="fcard-img" src="assets/portraits/linwei.jpg" alt="린 웨이">
+            <span class="fcard-shade"></span>
+            <span class="fcard-info">
+              <span class="fname"><b data-i18n="linweiName">린 웨이</b><em>LIN WEI</em></span>
+              <span class="ftag" data-i18n="linweiTag">영춘권 · 연타</span>
+              <span class="fstats"><span class="st"><b data-i18n="spd">스피드</b><i style="--v:100%"></i></span><span class="st"><b data-i18n="pwr">파워</b><i style="--v:70%"></i></span></span>
+            </span>
+            <span class="pickbadge" data-i18n="pickP1">P1 선택</span>
+          </button>
+          <div class="vs">VS</div>
         </section>
 
         <section class="setup">
@@ -146,6 +173,10 @@
             <span class="start-main">FIGHT START</span>
             <span class="start-sub" data-i18n="startSub">시작</span>
           </button>
+          <div class="title-extra">
+            <button id="tutorialBtn" class="mini-btn tut-open" type="button"><span data-i18n="tutorial">튜토리얼</span></button>
+            <button id="moveListBtn" class="mini-btn ml-open" type="button"><span data-i18n="moveList">기술표</span></button>
+          </div>
         </section>
       </main>
 
@@ -169,18 +200,42 @@
     </div>
   </div>
 
+  <!-- ============ MOVE LIST overlay (v1.4) ============ -->
+  <div id="movelist" class="overlay ml-overlay hidden">
+    <div class="ml-card" role="dialog" aria-modal="true">
+      <div class="ml-head">
+        <div class="ml-portrait"><img id="mlPortrait" src="assets/portraits/jin.jpg" alt=""></div>
+        <div class="ml-who"><b id="mlName">진</b><em id="mlEn">JIN</em></div>
+        <div class="ml-title" data-i18n="mlTitle">기술표 · MOVE LIST</div>
+        <button id="mlClose" class="ml-close" type="button" data-i18n="close">닫기</button>
+      </div>
+      <div class="ml-style"><span class="ml-lab" data-i18n="mlStyle">스타일</span><span id="mlStyle" class="ml-style-txt"></span></div>
+      <div class="ml-cols">
+        <div class="ml-col">
+          <div class="ml-h" data-i18n="mlCombos">추천 콤보</div>
+          <ol class="ml-list" id="mlCombos"></ol>
+        </div>
+        <div class="ml-col">
+          <div class="ml-h" data-i18n="mlControls">조작법</div>
+          <ul class="ml-list ml-list-ctrl" id="mlControls"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ Loading ============ -->
   <div id="loading" class="loading"><div class="load-title">IRON FIST</div><div class="load-bar"><i id="loadBar"></i></div><div class="load-text" data-i18n="loading">불러오는 중</div></div>
 </div>
 
-<script src="js/i18n.js?v=1.3"></script>
-<script src="js/assets.js?v=1.3"></script>
-<script src="js/audio.js?v=1.3"></script>
-<script src="js/input-adapter.js?v=1.3"></script>
-<script src="js/fighter.js?v=1.3"></script>
-<script src="js/ai.js?v=1.3"></script>
-<script src="js/game.js?v=1.3"></script>
-<script src="js/ui.js?v=1.3"></script>
-<script src="js/main.js?v=1.3"></script>
+<script src="js/i18n.js?v=1.4"></script>
+<script src="js/assets.js?v=1.4"></script>
+<script src="js/audio.js?v=1.4"></script>
+<script src="js/input-adapter.js?v=1.4"></script>
+<script src="js/fighter.js?v=1.4"></script>
+<script src="js/ai.js?v=1.4"></script>
+<script src="js/game.js?v=1.4"></script>
+<script src="js/tutorial.js?v=1.4"></script>
+<script src="js/ui.js?v=1.4"></script>
+<script src="js/main.js?v=1.4"></script>
 </body>
 </html>
