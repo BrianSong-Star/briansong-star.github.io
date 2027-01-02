@@ -462,6 +462,23 @@
         ctx.drawImage(im, dx, dy, dw, dh); ctx.restore();
       }
       ctx.restore();
+
+      // Special: soft plasma glow at the palms/blast tip so the feathered sprite edge melts into the projectile
+      if (this.state === 'attack' && this.atk === 'special') {
+        const sd = ATTACKS.special; const startup = this.ex ? sd.startupEX : sd.startup;
+        const k = Math.max(0, Math.min(1, this.atkFrame / startup));
+        const fade = this.atkFrame <= startup ? 1 : Math.max(0, 1 - (this.atkFrame - startup) / 12);
+        if (fade > 0) {
+          const hx = this.x + this.facing * 48, hy = feetY - 169;
+          const flick = 0.92 + 0.08 * Math.sin(game.t * 34 + this.index * 1.7);
+          const rad = (26 + 28 * k) * (this.ex ? 1.28 : 1) * flick;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.5 + 0.4 * k) * fade;
+          const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, rad);
+          g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.3, game.hexA(this.color2, 0.85)); g.addColorStop(0.62, game.hexA(this.color, 0.42)); g.addColorStop(1, game.hexA(this.color, 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
     }
   }
 

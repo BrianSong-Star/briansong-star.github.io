@@ -57,6 +57,8 @@
       this.trail = [{ pct: 100, prev: 100, hold: 0 }, { pct: 100, prev: 100, hold: 0 }];
       this._annT = null; this._resT = null; this.lastResult = null;
       this.touchMode = false; this.vp = null; this._vpReady = false;
+      this._hintOff = false; this._vpTimers = []; this._orientLockTried = false;
+      try { this._hintOff = sessionStorage.getItem('wm_v01_hint_off') === '1'; } catch (e) {}
       this.tab = 'fight';
       this.fight = { p1: 'doyun', p2: 'ren', mode: 'free1p', difficulty: 'normal', aiArchetype: 'pressure', stage: 'seoul-rooftop', bodyWear: false };
       this.arcade = null;
@@ -105,7 +107,9 @@
       this.el.muteBtn.addEventListener('click', () => { this.audio.toggleMute(); this.updateMuteUi(); });
       window.addEventListener('wm:lang', () => this.applyLang());
       this.el.rotateClose.addEventListener('click', () => {
-        try { localStorage.setItem('wm_v01_hint_dismissed', '1'); } catch (e) {}
+        // "Play in portrait anyway" — hides the guide for this browsing session only (a new visit shows it again)
+        this._hintOff = true;
+        try { sessionStorage.setItem('wm_v01_hint_off', '1'); localStorage.removeItem('wm_v01_hint_dismissed'); } catch (e) {}
         this.el.rotateHint.classList.add('hidden');
       });
       this.$('vnExit').addEventListener('click', () => { this.closeStory(); });
@@ -936,6 +940,16 @@
     firstGesture() {
       this.audio.unlock();
       if (!this._bgmStarted) { this._bgmStarted = true; this.audio.startBgm(); }
+      this.tryLockLandscape();
+    }
+    /** Ask for landscape where the browser allows it (Android Chrome fullscreen / installed PWA).
+     *  iOS Safari exposes no Screen Orientation lock, so there the portrait guide does the job. */
+    tryLockLandscape() {
+      if (this._orientLockTried) return; this._orientLockTried = true;
+      try {
+        const so = window.screen && window.screen.orientation;
+        if (so && typeof so.lock === 'function') { const p = so.lock('landscape'); if (p && p.catch) p.catch(() => {}); }
+      } catch (e) {}
     }
 
     bindGlobal() {
@@ -960,10 +974,26 @@
     setupViewport() {
       const apply = () => this.applyViewportMetrics();
       this._applyViewport = apply;
+      // iOS Safari reports the OLD width/height while its rotation animation is still running, so
+      // re-measure as it settles: 60/100/300/560ms (100ms & 300ms are the reliable ones on iOS).
+      const settle = () => {
+        apply();
+        for (let i = 0; i < this._vpTimers.length; i++) clearTimeout(this._vpTimers[i]);
+        this._vpTimers = [60, 100, 300, 560].map(ms => setTimeout(apply, ms));
+      };
+      this._settleViewport = settle;
       window.addEventListener('resize', apply);
-      window.addEventListener('orientationchange', () => { apply(); setTimeout(apply, 80); setTimeout(apply, 240); setTimeout(apply, 520); });
+      window.addEventListener('orientationchange', settle);
+      window.addEventListener('pageshow', settle);
+      window.addEventListener('focus', apply);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) settle(); });
       if (window.visualViewport) { window.visualViewport.addEventListener('resize', apply); window.visualViewport.addEventListener('scroll', apply); }
-      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) window.screen.orientation.addEventListener('change', apply);
+      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) window.screen.orientation.addEventListener('change', settle);
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(orientation: portrait)');
+        if (mq && mq.addEventListener) mq.addEventListener('change', settle);
+        else if (mq && mq.addListener) mq.addListener(settle);
+      }
       apply();
     }
     applyViewportMetrics() {
@@ -972,10 +1002,19 @@
       const iw = window.innerWidth || root.clientWidth || 0;
       const ih = window.innerHeight || root.clientHeight || 0;
       let w, h, ox = 0, oy = 0;
-      if (vv && vv.width > 0 && vv.height > 0) { w = vv.width; h = vv.height; ox = vv.offsetLeft || 0; oy = vv.offsetTop || 0; }
-      else { w = iw || 360; h = ih || 640; }
-      if (iw > 0) w = Math.min(w, iw);
-      if (ih > 0) h = Math.min(h, ih);
+      if (vv && vv.width > 0 && vv.height > 0) {
+        // Mid-rotation on iOS the visualViewport can still carry the old orientation while the layout box
+        // has already switched: use the layout box for that instant, the re-measure picks up the settled vv.
+        const vvLand = vv.width > vv.height, iwLand = iw > ih;
+        if (iw > 0 && ih > 0 && vvLand !== iwLand) { w = iw; h = ih; }
+        else {
+          w = vv.width; h = vv.height;
+          // pinch-zoom (scale > 1) shrinks the visual viewport below the layout box: keep the smaller box
+          if (iw > 0) w = Math.min(w, iw);
+          if (ih > 0) h = Math.min(h, ih);
+          ox = vv.offsetLeft || 0; oy = vv.offsetTop || 0;
+        }
+      } else { w = iw || 360; h = ih || 640; }
       w = Math.max(240, Math.round(w * 100) / 100);
       h = Math.max(200, Math.round(h * 100) / 100);
       root.style.setProperty('--app-w', w + 'px');
@@ -991,9 +1030,9 @@
       const w = this.vp.w, h = this.vp.h;
       this.game.resize(w, h);
       const portrait = h > w;
-      let dismissed = false;
-      try { dismissed = localStorage.getItem('wm_v01_hint_dismissed') === '1'; } catch (e) {}
-      this.el.rotateHint.classList.toggle('hidden', !(portrait && !dismissed));
+      // Rotating to landscape immediately hides the portrait guide; back in portrait it returns
+      // unless the player chose "play in portrait anyway" in this session.
+      this.el.rotateHint.classList.toggle('hidden', !(portrait && !this._hintOff));
       const coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window) || /[?&]touch=1/.test(location.search);
       this.touchMode = !!coarse;
       document.body.classList.toggle('touch-on', this.touchMode);

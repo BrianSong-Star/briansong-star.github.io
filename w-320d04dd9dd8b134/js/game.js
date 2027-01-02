@@ -690,16 +690,29 @@
       for (const p of this.projectiles) {
         const sx = p.x, sy = this.floorY - p.h, r = p.r;
         const c1 = p.owner.color, c2 = p.owner.color2;
+        const dir = Math.sign(p.vx) || 1;
+        const pulse = 0.94 + 0.06 * Math.sin(this.t * 11 + p.x * 0.05);
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        const tailLen = r * (p.ex ? 5.2 : 4.0);
-        const tg = ctx.createLinearGradient(sx, sy, sx - Math.sign(p.vx) * tailLen, sy);
-        tg.addColorStop(0, this.hexA(c2, 0.85)); tg.addColorStop(0.4, this.hexA(c1, 0.5)); tg.addColorStop(1, this.hexA(c1, 0));
-        ctx.fillStyle = tg;
-        ctx.beginPath(); ctx.moveTo(sx, sy - r * 0.78); ctx.lineTo(sx - Math.sign(p.vx) * tailLen, sy); ctx.lineTo(sx, sy + r * 0.78); ctx.closePath(); ctx.fill();
-        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.5);
-        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, this.hexA(c2, 0.95)); g.addColorStop(0.5, this.hexA(c1, 0.72)); g.addColorStop(1, this.hexA(c1, 0));
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r * 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx, sy, r * 0.52, 0, Math.PI * 2); ctx.fill();
+        // 1) plasma trail — a stretched radial falloff (fully soft, no polygon / straight edge)
+        const tailLen = r * (p.ex ? 6.6 : 5.2);
+        ctx.save();
+        ctx.translate(sx - dir * tailLen * 0.52, sy);
+        ctx.scale(tailLen * 0.62, r * 1.08 * pulse);
+        const tg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        tg.addColorStop(0, this.hexA(c2, 0.72)); tg.addColorStop(0.34, this.hexA(c1, 0.46)); tg.addColorStop(0.7, this.hexA(c1, 0.14)); tg.addColorStop(1, this.hexA(c1, 0));
+        ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // 2) outer plasma halo (layered radial gradients fade to alpha 0 — zero hard edges)
+        const hr = r * 3.1 * pulse;
+        const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, hr);
+        halo.addColorStop(0, 'rgba(255,255,255,0.92)'); halo.addColorStop(0.16, this.hexA(c2, 0.86)); halo.addColorStop(0.42, this.hexA(c1, 0.56)); halo.addColorStop(0.72, this.hexA(c1, 0.18)); halo.addColorStop(1, this.hexA(c1, 0));
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(sx, sy, hr, 0, Math.PI * 2); ctx.fill();
+        // 3) inner core
+        const cr = r * 1.15 * pulse;
+        const core = ctx.createRadialGradient(sx, sy, 0, sx, sy, cr);
+        core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(0.55, this.hexA(c2, 0.92)); core.addColorStop(1, this.hexA(c2, 0));
+        ctx.fillStyle = core; ctx.beginPath(); ctx.arc(sx, sy, cr, 0, Math.PI * 2); ctx.fill();
+        // 4) spiralling energy arc waves
         ctx.strokeStyle = c2; ctx.lineWidth = p.ex ? 4.5 : 3; ctx.lineCap = 'round';
         for (let i = 0; i < (p.ex ? 5 : 3); i++) {
           const a0 = this.t * (6 + i * 1.7) + i * 2.1;
