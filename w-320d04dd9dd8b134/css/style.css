@@ -328,14 +328,19 @@ body.in-match.touch-on .touch { display: block; }
 .btn-ghost { border-radius: 10px; padding: clamp(5px, calc(var(--u) * 2), 11px) clamp(10px, calc(var(--u) * 4), 24px); font-size: clamp(10px, calc(var(--u) * 3.2), 17px); font-weight: 900; cursor: pointer; font-family: inherit; background: rgba(255,255,255,.08); color: #fff; border: 1.5px solid rgba(255,255,255,.4); min-height: clamp(28px, calc(var(--u) * 9), 42px); }
 .btn-primary:active, .btn-ghost:active { transform: translateY(1px); filter: brightness(1.12); }
 
-/* ================= Rotate hint ================= */
-.rotate-hint { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 5px 6px 5px 12px; border-radius: 22px; background: rgba(12,16,34,.94); border: 1px solid rgba(255,210,90,.65); color: #ffe9ad; font-size: 12px; font-weight: 700; box-shadow: 0 4px 16px rgba(0,0,0,.55); }
-.rh-icon { font-size: 14px; }
-.rh-close { background: var(--gold); color: #231200; border: none; border-radius: 14px; padding: 4px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+/* ================= Rotate hint (portrait guide) ================= */
+.rotate-hint { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); background: radial-gradient(120% 80% at 50% 42%, rgba(10,14,32,.80), rgba(3,5,12,.94)); }
+.rh-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; width: min(340px, 92vw); max-width: calc(var(--app-w) - 28px); padding: 22px 18px 20px; border-radius: 18px; background: linear-gradient(180deg, rgba(28,22,48,.97), rgba(10,10,24,.98)); border: 1.5px solid rgba(255,210,90,.72); box-shadow: 0 14px 44px rgba(0,0,0,.68), 0 0 34px rgba(255,120,20,.28); animation: cardIn .26s cubic-bezier(.2,.9,.3,1.2); }
+.rh-icon { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; color: #ffe9ad; background: rgba(255,180,60,.14); border: 1.5px solid rgba(255,210,90,.6); box-shadow: 0 0 18px rgba(255,150,40,.35); animation: rhTurn 2.1s ease-in-out infinite; }
+@keyframes rhTurn { 0%, 14% { transform: rotate(0deg); } 46%, 66% { transform: rotate(90deg); } 100% { transform: rotate(90deg); } }
+.rh-text { font-size: clamp(15px, 4.6vw, 19px); line-height: 1.45; font-weight: 800; color: #fff3c9; text-shadow: 0 1px 4px #000; word-break: keep-all; overflow-wrap: anywhere; }
+.rh-close { margin-top: 2px; border: none; border-radius: 12px; padding: 11px 22px; min-height: 46px; font-size: 15px; font-weight: 900; cursor: pointer; color: #231200; background: linear-gradient(180deg, #ffe27a, #ff9d2e); box-shadow: 0 3px 0 #8a4a08, 0 8px 18px rgba(255,120,20,.35); }
+.rh-close:active { transform: translateY(1px); filter: brightness(1.08); }
+/* safety net: the portrait guide can never cover a landscape screen, even if JS lags behind the rotation */
+@media (orientation: landscape) { #rotateHint { display: none !important; } }
 
 /* ================= Portrait / small-height tweaks ================= */
 @media (orientation: portrait) {
-  .rotate-hint { top: auto; bottom: 18%; }
   .fight-grid, .world-grid { grid-template-columns: 1fr; }
   #hub { background: linear-gradient(180deg, rgba(4,6,14,.9) 0%, rgba(4,6,14,.74) 40%, rgba(4,6,14,.92) 100%); }
   .tabs { overflow-x: auto; justify-content: flex-start; }
