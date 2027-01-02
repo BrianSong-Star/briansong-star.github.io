@@ -6,49 +6,49 @@
    "w": 467,
    "h": 763,
    "anchorX": 240.44,
-   "file": "assets/sprites/kai_idle.png"
+   "file": "assets/sprites/kai_idle.png?v=1.4"
   },
   "walk": {
    "w": 468,
    "h": 762,
    "anchorX": 251.26,
-   "file": "assets/sprites/kai_walk.png"
+   "file": "assets/sprites/kai_walk.png?v=1.4"
   },
   "light": {
    "w": 555,
    "h": 762,
    "anchorX": 252.7,
-   "file": "assets/sprites/kai_light.png"
+   "file": "assets/sprites/kai_light.png?v=1.4"
   },
   "heavy": {
    "w": 596,
    "h": 752,
    "anchorX": 222.16,
-   "file": "assets/sprites/kai_heavy.png"
+   "file": "assets/sprites/kai_heavy.png?v=1.4"
   },
   "guard": {
    "w": 428,
    "h": 763,
    "anchorX": 230.52,
-   "file": "assets/sprites/kai_guard.png"
+   "file": "assets/sprites/kai_guard.png?v=1.4"
   },
   "hit": {
    "w": 551,
    "h": 776,
    "anchorX": 230.76,
-   "file": "assets/sprites/kai_hit.png"
+   "file": "assets/sprites/kai_hit.png?v=1.4"
   },
   "special": {
    "w": 647,
    "h": 710,
    "anchorX": 382.33,
-   "file": "assets/sprites/kai_special.png?v=1.1"
+   "file": "assets/sprites/kai_special.png?v=1.4"
   },
   "ko": {
    "w": 618,
    "h": 235,
    "anchorX": 270.91,
-   "file": "assets/sprites/kai_ko.png?v=1.1",
+   "file": "assets/sprites/kai_ko.png?v=1.4",
    "yOffset": 12.0
   }
  }

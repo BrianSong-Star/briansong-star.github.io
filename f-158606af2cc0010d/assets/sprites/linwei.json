@@ -1,0 +1,55 @@
+{
+ "pxPerUnit": 3.3043478260869565,
+ "idleWorldH": 230.0,
+ "poses": {
+  "idle": {
+   "w": 463,
+   "h": 763,
+   "anchorX": 194.74,
+   "file": "assets/sprites/linwei_idle.webp?v=1.4"
+  },
+  "walk": {
+   "w": 430,
+   "h": 763,
+   "anchorX": 162.36,
+   "file": "assets/sprites/linwei_walk.webp?v=1.4"
+  },
+  "light": {
+   "w": 528,
+   "h": 764,
+   "anchorX": 242.01,
+   "file": "assets/sprites/linwei_light.webp?v=1.4"
+  },
+  "heavy": {
+   "w": 608,
+   "h": 741,
+   "anchorX": 290.88,
+   "file": "assets/sprites/linwei_heavy.webp?v=1.4"
+  },
+  "guard": {
+   "w": 430,
+   "h": 763,
+   "anchorX": 157.03,
+   "file": "assets/sprites/linwei_guard.webp?v=1.4"
+  },
+  "hit": {
+   "w": 525,
+   "h": 739,
+   "anchorX": 201.76,
+   "file": "assets/sprites/linwei_hit.webp?v=1.4"
+  },
+  "special": {
+   "w": 620,
+   "h": 765,
+   "anchorX": 347.8,
+   "file": "assets/sprites/linwei_special.webp?v=1.4"
+  },
+  "ko": {
+   "w": 608,
+   "h": 209,
+   "anchorX": 258.8,
+   "file": "assets/sprites/linwei_ko.webp?v=1.4",
+   "yOffset": 3.8
+  }
+ }
+}
