@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v0.1">
+<title>WORLD MARTIAL ARTS : LEGACY</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css?v=0.1">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- ===================== HUB (title + 6 tabs) ===================== -->
+  <div id="hub" class="screen">
+    <div class="hub-inner">
+      <header class="hub-top">
+        <div class="brand">
+          <span class="b1">WORLD MARTIAL ARTS</span><span class="b2">LEGACY</span>
+          <span class="bver">v0.1</span>
+        </div>
+        <nav id="tabs" class="tabs" aria-label="tabs">
+          <button class="tab on" data-tab="fight" type="button" data-i18n="tabs.fight">대전</button>
+          <button class="tab" data-tab="story" type="button" data-i18n="tabs.story">스토리</button>
+          <button class="tab" data-tab="world" type="button" data-i18n="tabs.world">세계·수련</button>
+          <button class="tab" data-tab="encyclopedia" type="button" data-i18n="tabs.encyclopedia">무술 도감</button>
+          <button class="tab" data-tab="creator" type="button" data-i18n="tabs.creator">선수 생성</button>
+          <button class="tab" data-tab="relations" type="button" data-i18n="tabs.relations">관계</button>
+        </nav>
+        <div class="hub-tools">
+          <span id="hubWallet" class="wallet">₩0</span>
+          <button id="langBtn" class="chip" type="button" data-i18n="common.lang">한 / EN</button>
+          <button id="muteBtn" class="chip icon" type="button" data-i18n-aria="common.mute" aria-label="mute">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M3 9v6h4l5 4.5V4.5L7 9H3z"/><g class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></g><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" display="none"/></svg>
+          </button>
+        </div>
+      </header>
+      <main id="hubBody" class="hub-body">
+        <section class="panel" data-panel="fight"></section>
+        <section class="panel hidden" data-panel="story"></section>
+        <section class="panel hidden" data-panel="world"></section>
+        <section class="panel hidden" data-panel="encyclopedia"></section>
+        <section class="panel hidden" data-panel="creator"></section>
+        <section class="panel hidden" data-panel="relations"></section>
+      </main>
+      <footer class="hub-foot">
+        <span class="foot-keys" id="footKeys" data-i18n="fight.keys1"></span>
+        <span class="foot-note" data-i18n="common.footnote"></span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================== COMBAT HUD ===================== -->
+  <div id="hud" class="hud">
+    <div class="hud-side p1">
+      <div class="pcol">
+        <div class="portrait"><img id="p1Portrait" alt=""></div>
+        <div class="pips" id="p1Pips"><i></i><i></i></div>
+      </div>
+      <div class="bars">
+        <div class="name-row"><span class="fname" id="p1Name"></span><span class="ctag" id="p1Tag"></span><span class="combo" id="p1Combo"></span></div>
+        <div class="hpbar"><div class="hp-trail" id="p1Trail"></div><div class="hp-fill" id="p1Hp"></div></div>
+        <div class="sub-bars">
+          <div class="stbar"><div class="st-fill" id="p1Stamina"></div></div>
+          <div class="superbar"><div class="super-fill" id="p1Super"></div></div>
+        </div>
+        <div class="zones" id="p1Zones">
+          <span class="z" data-zone="head"><b data-i18n="combat.zoneHead">머리</b><i></i></span>
+          <span class="z" data-zone="torso"><b data-i18n="combat.zoneTorso">몸통</b><i></i></span>
+          <span class="z" data-zone="lArm"><b data-i18n="combat.zoneLArm">왼팔</b><i></i></span>
+          <span class="z" data-zone="rArm"><b data-i18n="combat.zoneRArm">오른팔</b><i></i></span>
+          <span class="z" data-zone="lLeg"><b data-i18n="combat.zoneLLeg">왼다리</b><i></i></span>
+          <span class="z" data-zone="rLeg"><b data-i18n="combat.zoneRLeg">오른다리</b><i></i></span>
+        </div>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="timer" id="timer">99</div>
+      <div class="round-tag" id="roundTag">ROUND 1</div>
+      <div class="bout-tag" id="boutTag"></div>
+    </div>
+    <div class="hud-side p2">
+      <div class="pcol">
+        <div class="portrait"><img id="p2Portrait" alt=""></div>
+        <div class="pips" id="p2Pips"><i></i><i></i></div>
+      </div>
+      <div class="bars">
+        <div class="name-row"><span class="combo" id="p2Combo"></span><span class="ctag" id="p2Tag"></span><span class="fname" id="p2Name"></span></div>
+        <div class="hpbar"><div class="hp-trail" id="p2Trail"></div><div class="hp-fill" id="p2Hp"></div></div>
+        <div class="sub-bars">
+          <div class="stbar"><div class="st-fill" id="p2Stamina"></div></div>
+          <div class="superbar"><div class="super-fill" id="p2Super"></div></div>
+        </div>
+        <div class="zones" id="p2Zones">
+          <span class="z" data-zone="head"><b data-i18n="combat.zoneHead">머리</b><i></i></span>
+          <span class="z" data-zone="torso"><b data-i18n="combat.zoneTorso">몸통</b><i></i></span>
+          <span class="z" data-zone="lArm"><b data-i18n="combat.zoneLArm">왼팔</b><i></i></span>
+          <span class="z" data-zone="rArm"><b data-i18n="combat.zoneRArm">오른팔</b><i></i></span>
+          <span class="z" data-zone="lLeg"><b data-i18n="combat.zoneLLeg">왼다리</b><i></i></span>
+          <span class="z" data-zone="rLeg"><b data-i18n="combat.zoneRLeg">오른다리</b><i></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="announce" class="announce" aria-live="polite"></div>
+
+  <!-- Training frame-data panel -->
+  <div id="trainPanel" class="train-panel hidden">
+    <div class="tp-title" data-i18n="combat.frameData">프레임 데이터</div>
+    <div id="trainData" class="tp-grid"></div>
+    <div class="tp-hint" data-i18n="combat.advHint"></div>
+    <label class="tp-toggle"><input type="checkbox" id="dummyGuardChk"><span data-i18n="combat.dummyGuard">더미 가드</span></label>
+  </div>
+
+  <!-- ===================== Touch controls ===================== -->
+  <div id="touch" class="touch">
+    <div id="dpad" class="dpad" aria-label="D-Pad">
+      <div class="dp-cell dp-up"></div>
+      <div class="dp-cell dp-left"></div>
+      <div class="dp-core"></div>
+      <div class="dp-cell dp-right"></div>
+      <div class="dp-cell dp-down"></div>
+      <span class="dp-arrow a-up">▲</span>
+      <span class="dp-arrow a-left">◀</span>
+      <span class="dp-arrow a-right">▶</span>
+      <span class="dp-arrow a-down">▼</span>
+    </div>
+    <div id="actions" class="actions">
+      <button class="abtn a-light" data-btn="light" type="button"><span class="lbl">약</span></button>
+      <button class="abtn a-heavy" data-btn="heavy" type="button"><span class="lbl">강</span></button>
+      <button class="abtn a-guard" data-btn="guard" type="button"><span class="lbl">가드</span></button>
+      <button class="abtn a-grab" data-btn="grab" type="button"><span class="lbl">잡기</span></button>
+      <button class="abtn a-special" data-btn="special" type="button"><span class="lbl">필살</span></button>
+    </div>
+  </div>
+
+  <!-- ===================== Story VN overlay ===================== -->
+  <div id="story" class="screen hidden">
+    <div class="vn-bg" id="vnBg"></div>
+    <div class="vn-portrait" id="vnPortrait"><img id="vnImg" alt=""></div>
+    <div class="vn-top">
+      <span class="vn-chapter" id="vnChapter"></span>
+      <span class="vn-chapter" id="vnChapterTitle"></span>
+      <button id="vnExit" class="chip" type="button" data-i18n="combat.exit">나가기</button>
+    </div>
+    <div class="vn-bottom">
+      <div class="vn-choices" id="vnChoices"></div>
+      <div class="vn-box">
+        <div class="vn-speaker" id="vnSpeaker"></div>
+        <div class="vn-text" id="vnText"></div>
+        <div class="vn-hint" id="vnHint">▼</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Result overlay ===================== -->
+  <div id="result" class="overlay hidden">
+    <div class="result-card">
+      <div id="resBanner" class="res-banner win">YOU WIN</div>
+      <div id="resSub" class="res-sub"></div>
+      <div id="resNote" class="res-note"></div>
+      <div class="res-btns">
+        <button id="rematchBtn" class="btn-primary" type="button" data-i18n="combat.rematch">재대결</button>
+        <button id="nextBoutBtn" class="btn-primary hidden" type="button" data-i18n="combat.nextBout">다음 상대</button>
+        <button id="continueBtn" class="btn-primary hidden" type="button" data-i18n="combat.storyContinue">스토리 계속</button>
+        <button id="toHubBtn" class="btn-ghost" type="button" data-i18n="combat.toHub">메뉴로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Rotate hint (portrait) ===================== -->
+  <div id="rotateHint" class="rotate-hint hidden">
+    <span class="rh-icon">⟳</span><span class="rh-text" data-i18n="common.rotateHint">가로로 돌리면 더 넓게 보여요</span>
+    <button id="rotateClose" class="rh-close" type="button" data-i18n="common.close">닫기</button>
+  </div>
+
+  <!-- ===================== Loading ===================== -->
+  <div id="loading" class="loading">
+    <div class="load-title">WORLD MARTIAL ARTS <span>LEGACY</span></div>
+    <div class="load-bar"><i id="loadBar"></i></div>
+    <div class="load-text" data-i18n="common.loading">불러오는 중</div>
+  </div>
+</div>
+
+<script src="js/i18n.js?v=0.1"></script>
+<script src="js/assets.js?v=0.1"></script>
+<script src="js/audio.js?v=0.1"></script>
+<script src="js/input-adapter.js?v=0.1"></script>
+<script src="js/fighter.js?v=0.1"></script>
+<script src="js/ai.js?v=0.1"></script>
+<script src="js/game.js?v=0.1"></script>
+<script src="js/state.js?v=0.1"></script>
+<script src="js/ui.js?v=0.1"></script>
+<script src="js/main.js?v=0.1"></script>
+</body>
+</html>
