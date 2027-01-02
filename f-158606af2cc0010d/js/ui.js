@@ -24,6 +24,7 @@
       this.bindGlobal();
       this.bindHooks();
       I18N.apply();
+      this.updateFootHint();
       this.applyLang();
       this.setupViewport();
     }
@@ -70,6 +71,8 @@
         document.body.classList.toggle('mode-2p', g.cfg.mode === '2p');
         this.el.diffRow.style.opacity = g.cfg.mode === '2p' ? '0.45' : '1';
         g.applyConfig({ mode: g.cfg.mode });
+        this.updateFootHint();
+        this.fitTitle();
       });
       segBind(this.el.diffSeg, 'difficulty', () => g.applyConfig({ difficulty: g.cfg.difficulty }));
       segBind(this.el.stageSeg, 'stage', () => g.applyConfig({ stage: g.cfg.stage }));
@@ -477,9 +480,19 @@
     }
 
     /* ---------------- i18n / misc ---------------- */
+    /** Touch footer hint: 1P shows the hold-back guard tip, 2P shows the keyboard-only notice. */
+    updateFootHint() {
+      const el = this.$('touchHint');
+      if (!el) return;
+      const key = this.game.cfg.mode === '2p' ? 'touchHint2p' : 'touchHintGuard';
+      el.setAttribute('data-i18n', key);
+      el.textContent = I18N.t(key);
+    }
+
     applyLang() {
       // DOM [data-i18n] text is handled by I18N.apply(); here we refresh the dynamic labels only.
       this.updateNames();
+      this.updateFootHint();
       this.el.abtns.forEach(btn => { const lbl = btn.querySelector('.lbl'); if (lbl) lbl.textContent = I18N.t(btn.dataset.btn); });
       if (this.el.result && !this.el.result.classList.contains('hidden')) this.renderResult();
       const g = this.game;

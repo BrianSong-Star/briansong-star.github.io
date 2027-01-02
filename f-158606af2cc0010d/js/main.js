@@ -16,7 +16,7 @@
     I18N.apply();
 
     // debug / QA surface (available immediately, `ready` flips when assets are in)
-    const snapF = f => ({ id: f.id, x: +f.x.toFixed(1), y: +f.y.toFixed(1), hp: f.hp, super: +f.super.toFixed(1), state: f.state, atk: f.atk, atkFrame: f.atkFrame, facing: f.facing, combo: f.comboCount, comboTimer: f.comboTimer, guarding: !!f.guarding, grounded: f.isGrounded(), wins: f.wins });
+    const snapF = f => ({ id: f.id, x: +f.x.toFixed(1), y: +f.y.toFixed(1), hp: f.hp, super: +f.super.toFixed(1), state: f.state, atk: f.atk, atkFrame: f.atkFrame, facing: f.facing, combo: f.comboCount, comboTimer: f.comboTimer, guarding: !!f.guarding, holdingBack: !!f.holdingBack, blocking: f.isBlocking(), grounded: f.isGrounded(), wins: f.wins });
     window.__IRONFIST = {
       game, ui, audio, adapter, I18N,
       get ready() { return game.ready && document.getElementById('loading').classList.contains('done'); },

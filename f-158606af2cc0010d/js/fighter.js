@@ -41,6 +41,7 @@
       this.comboCount = 0; this.comboTimer = 0;
       this.buffered = null; this.bufferFrames = 0;
       this.walkDir = 0;
+      this.holdingBack = false; // v1.3 — facing-relative back direction held (hold back to block)
       this.flash = 0; this.koTime = 0;
       this.lastInput = window.IF.emptySnap();
       this.controlType = 'human'; // 'human' | 'ai' | 'none'
@@ -56,13 +57,16 @@
       this.atk = null; this.atkFrame = 0; this.hitDone = false; this.ex = false; this.spawned = false; this.connected = false;
       this.airAttackUsed = false; this.airAtkFrame = 0; this.airHitDone = false;
       this.dashTimer = 0; this.comboCount = 0; this.comboTimer = 0; this.buffered = null; this.bufferFrames = 0;
-      this.walkDir = 0; this.flash = 0; this.koTime = 0; this.attackStart = -999;
+      this.walkDir = 0; this.holdingBack = false; this.flash = 0; this.koTime = 0; this.attackStart = -999;
       this.lastInput = window.IF.emptySnap();
     }
 
     isGrounded() { return this.y <= 0.0001 && this.vy <= 0 && this.state !== 'jump'; }
     isNeutral() { return this.state === 'idle' || this.state === 'walk' || this.state === 'crouch' || this.state === 'guard'; }
-    isBlocking() { return this.guarding && this.isNeutral() && this.isGrounded(); }
+    // v1.3 — hold back to block: either the guard button (guarding) or holding the direction
+    // opposite to where the fighter faces (holdingBack) blocks while standing/walking/crouching
+    // on the ground in a neutral state. Attacks, jump, dash, hitstun and KO never block.
+    isBlocking() { return (this.guarding || this.holdingBack) && this.isNeutral() && this.isGrounded(); }
     isAttacking() { return this.state === 'attack' || (this.state === 'jump' && this.airAttackUsed && this.airAtkFrame >= ATTACKS.air.startup && this.airAtkFrame <= ATTACKS.air.startup + ATTACKS.air.active); }
     hurtHeight() { if (this.state === 'crouch') return 126; if (this.state === 'ko' && this.isGrounded()) return 64; return 212; }
     hurtbox() { return { x0: this.x - 34, x1: this.x + 34, h0: this.y, h1: this.y + this.hurtHeight() }; }
@@ -109,6 +113,12 @@
 
       if (this.isNeutral()) this.facing = (opp.x >= this.x) ? 1 : -1;
 
+      // v1.3 — hold-back-to-block direction, relative to the CURRENT facing: facing +1 → left is
+      // back, facing -1 → right is back. Recomputed every frame, so after a cross-up / side swap
+      // the guard follows the new back direction automatically. If both directions are held at
+      // once the press resolves forward (right priority, same as the walk code) → not "back".
+      this.holdingBack = this.facing === 1 ? (!!inp.left && !inp.right) : (!!inp.right && !inp.left);
+
       // 120ms input buffer (8 frames)
       let pressAct = null;
       if (pressed.special) pressAct = 'special'; else if (pressed.heavy) pressAct = 'heavy'; else if (pressed.light) pressAct = 'light';
@@ -149,7 +159,7 @@
         this.walkDir = dir;
         if (this.state !== 'walk') this.stateFrame = 0;
         this.state = 'walk';
-        this.guarding = (dir !== this.facing); // holding back guards
+        this.guarding = (dir !== this.facing); // holding back walks back AND guards on hit (v1.3)
         return;
       }
       if (this.state !== 'idle') this.stateFrame = 0;
