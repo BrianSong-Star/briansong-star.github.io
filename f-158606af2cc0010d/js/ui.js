@@ -11,6 +11,12 @@
       this._annT = null; this._resT = null; this.lastResult = null;
       this.touchMode = false;
       this.vp = null; this._vpReady = false;
+      // forced landscape (90° rotated stage) — user preference persisted; only active while the
+      // physical viewport is portrait (W < H) so a real landscape device never double-rotates.
+      this.forcePref = false;
+      try { this.forcePref = localStorage.getItem('ironfist_force_landscape') === '1'; } catch (e) {}
+      this.forced = false; this.physPortrait = false; this.rotateDeg = 0;
+      this.eff = { w: 0, h: 0 };
       this.cacheEls();
       this.bindTitle();
       this.bindHudButtons();
@@ -25,8 +31,8 @@
     $(id) { return document.getElementById(id); }
 
     cacheEls() {
-      const ids = ['title', 'hud', 'touch', 'announce', 'result', 'resBanner', 'resSub', 'rematchBtn', 'toTitleBtn', 'loading', 'loadBar',
-        'startBtn', 'langBtn', 'muteBtn', 'rotateHint', 'rotateClose', 'timer', 'roundTag',
+      const ids = ['app', 'title', 'hud', 'touch', 'announce', 'result', 'resBanner', 'resSub', 'rematchBtn', 'toTitleBtn', 'loading', 'loadBar',
+        'startBtn', 'langBtn', 'muteBtn', 'rotateHint', 'rotateClose', 'rotateForceBtn', 'rotToolBtn', 'rotHudBtn', 'rotResultBtn', 'rhText', 'timer', 'roundTag',
         'p1Hp', 'p1Trail', 'p1Super', 'p1Combo', 'p1Pips', 'p1Portrait', 'p1Name',
         'p2Hp', 'p2Trail', 'p2Super', 'p2Combo', 'p2Pips', 'p2Portrait', 'p2Name',
         'dpad', 'actions', 'modeSeg', 'diffSeg', 'stageSeg', 'diffRow'];
@@ -77,6 +83,11 @@
         try { localStorage.setItem('ironfist_hint_dismissed', '1'); } catch (e) {}
         this.el.rotateHint.classList.add('hidden');
       });
+      // forced-landscape toggle: title pill button, title utility chip, in-match HUD button, result overlay button
+      const onRotTap = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.toggleForceLandscape(); };
+      ['rotToolBtn', 'rotateForceBtn', 'rotHudBtn', 'rotResultBtn'].forEach(id => {
+        if (this.el[id]) this.el[id].addEventListener('click', onRotTap);
+      });
     }
 
     bindHudButtons() { /* reserved for future pause button */ }
@@ -110,9 +121,19 @@
       const pad = this.el.dpad;
       let activeId = null;
       const applyDirs = (e) => {
+        // The D-pad lives inside #app, which is rotated 90° clockwise in forced-landscape mode.
+        // Convert the pointer's viewport position into the pad's own (unrotated) local axes so the
+        // direction the player SEES on the rotated game screen matches the character's movement.
         const r = pad.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        const sx = e.clientX - (r.left + r.width / 2);
+        const sy = e.clientY - (r.top + r.height / 2);
+        let lx, ly;
+        if (this.forced) { lx = sy; ly = -sx; } // inverse of rotate(90deg): screen(-ly, lx) → local(sy, -sx)
+        else { lx = sx; ly = sy; }
+        const hw = Math.max(1, (pad.offsetWidth || r.width) / 2);
+        const hh = Math.max(1, (pad.offsetHeight || r.height) / 2);
+        const dx = lx / hw;
+        const dy = ly / hh;
         const dead = 0.30;
         const L = dx < -dead, R = dx > dead, U = dy < -dead, D = dy > dead;
         adapter.setTouch(0, 'left', L); adapter.setTouch(0, 'right', R); adapter.setTouch(0, 'up', U); adapter.setTouch(0, 'down', D);
@@ -213,26 +234,100 @@
       root.style.setProperty('--app-h', h + 'px');
       root.style.setProperty('--app-x', ox + 'px');
       root.style.setProperty('--app-y', oy + 'px');
-      this.vp = { w: w, h: h, ox: ox, oy: oy };
+      this.vp = { w: w, h: h, ox: ox, oy: oy }; // PHYSICAL visible box
+      const physPortrait = h > w;
+      this.physPortrait = physPortrait;
+      // Forced landscape = user pref ON and the physical viewport is portrait. On a real landscape
+      // device (or a square window) the pref is ignored → normal landscape layout, never double-rotated.
+      this.forced = !!(this.forcePref && physPortrait);
+      const ew = this.forced ? h : w;   // EFFECTIVE (game-local) width
+      const eh = this.forced ? w : h;   // EFFECTIVE (game-local) height
+      this.eff = { w: ew, h: eh };
+      this.rotateDeg = this.forced ? 90 : 0;
+      // Orientation / height classes replace @media queries so the rotated stage (physical portrait,
+      // effective landscape) gets the landscape rules and never the portrait ones.
+      root.classList.toggle('phys-portrait', physPortrait);
+      root.classList.toggle('force-landscape', this.forced);
+      root.classList.toggle('orient-landscape', ew > eh);
+      root.classList.toggle('orient-portrait', !(ew > eh));
+      root.classList.toggle('h-430', eh <= 430);
+      root.classList.toggle('h-345', eh <= 345);
+      root.classList.toggle('w-narrow', ew <= 540);
       this._vpReady = true;
+      this.updateRotateUi();
       this.onResize();
     }
 
+    /* ---------------- forced landscape (90° rotation) ---------------- */
+    rotationInfo() {
+      return {
+        pref: !!this.forcePref, forced: !!this.forced, deg: this.rotateDeg, physPortrait: !!this.physPortrait,
+        phys: this.vp ? { w: this.vp.w, h: this.vp.h } : null, eff: { w: this.eff.w, h: this.eff.h }
+      };
+    }
+
+    toggleForceLandscape() {
+      this.forcePref = !this.forcePref;
+      try { localStorage.setItem('ironfist_force_landscape', this.forcePref ? '1' : '0'); } catch (e) {}
+      // release any held touch direction so nothing sticks across the re-layout
+      if (this.adapter) { try { this.adapter.clearTouch(); } catch (e) {} }
+      if (this.el.dpCells) for (const d of ['up', 'down', 'left', 'right']) { if (this.el.dpCells[d]) this.el.dpCells[d].classList.remove('active'); }
+      this.applyViewportMetrics();
+    }
+
+    updateRotateUi() {
+      const forced = !!this.forced;
+      const land = I18N.t('rotateToLand'), port = I18N.t('rotateToPort');
+      const aria = forced ? I18N.t('rotAriaPort') : I18N.t('rotAriaLand');
+      const setBtn = (btn, showIcon) => {
+        if (!btn) return;
+        const lbl = btn.querySelector('.rot-lbl');
+        if (lbl) lbl.textContent = forced ? port : land;
+        btn.classList.toggle('to-port', forced);
+        btn.setAttribute('aria-label', aria);
+        btn.setAttribute('title', aria);
+      };
+      setBtn(this.el.rotateForceBtn); setBtn(this.el.rotResultBtn);
+      if (this.el.rotToolBtn) { this.el.rotToolBtn.classList.toggle('to-port', forced); this.el.rotToolBtn.setAttribute('aria-label', aria); this.el.rotToolBtn.setAttribute('title', aria); }
+      if (this.el.rotHudBtn) { this.el.rotHudBtn.classList.toggle('to-port', forced); this.el.rotHudBtn.setAttribute('aria-label', aria); this.el.rotHudBtn.setAttribute('title', aria); }
+      if (this.el.rhText) this.el.rhText.textContent = forced ? I18N.t('rotateForced') : I18N.t('rotateHint');
+      document.body.classList.toggle('force-landscape-on', forced);
+    }
+
+    /** Rect of an element in #app's LOCAL (unrotated) coordinates. In forced-landscape #app is rotated
+     *  90° clockwise about its center, so screen offset from center = (-ly, lx); invert to get local. */
+    appLocalRect(el) {
+      const r = el.getBoundingClientRect();
+      if (!this.forced) return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+      const app = this.el.app || document.getElementById('app');
+      const ar = app.getBoundingClientRect();
+      const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2;
+      const ew = this.eff.w, eh = this.eff.h;
+      const pts = [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]].map(([sx, sy]) => {
+        const dx = sx - cx, dy = sy - cy;
+        return { x: ew / 2 + dy, y: eh / 2 - dx };
+      });
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const p of pts) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
+      return { left: minX, top: minY, right: maxX, bottom: maxY, width: maxX - minX, height: maxY - minY };
+    }
+
     /** Safety net: if font metrics / language strings make the title taller or wider than the visible box,
-     *  scale the whole title-inner down (and nudge it inward) so every control stays inside with margin. */
+     *  scale the whole title-inner down (and nudge it inward) so every control stays inside with margin.
+     *  Measured in #app-local coordinates so it also works inside the 90° rotated stage. */
     fitTitle() {
       const inner = document.querySelector('.title-inner');
       if (!inner || !this.vp) return;
       inner.style.transform = '';
       if (this.el.title && this.el.title.classList.contains('hidden')) return;
-      const ir = inner.getBoundingClientRect();
+      const ir = this.appLocalRect(inner);
       if (!ir.width || !ir.height) return;
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       const els = inner.querySelectorAll('.title-head, .fighters, .setup, .title-foot .hint-keys, .title-foot .hint-touch');
       for (const el of els) {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-        const r = el.getBoundingClientRect();
+        const r = this.appLocalRect(el);
         if (r.width < 1 || r.height < 1) continue;
         if (r.left < minX) minX = r.left; if (r.right > maxX) maxX = r.right;
         if (r.top < minY) minY = r.top; if (r.bottom > maxY) maxY = r.bottom;
@@ -254,15 +349,17 @@
 
     onResize() {
       if (!this._vpReady) return;
-      const w = this.vp.w, h = this.vp.h;
+      // game + title layout always run on the EFFECTIVE (rotated-stage-local) box
+      const w = this.eff.w, h = this.eff.h;
       this.game.resize(w, h);
-      const portrait = h > w;
       let dismissed = false;
       try { dismissed = localStorage.getItem('ironfist_hint_dismissed') === '1'; } catch (e) {}
-      this.el.rotateHint.classList.toggle('hidden', !(portrait && !dismissed));
+      // hint pill: portrait only. In forced mode it becomes the "↺ 세로" quick toggle (top-center in landscape).
+      this.el.rotateHint.classList.toggle('hidden', !(this.physPortrait && (this.forced || !dismissed)));
       const coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window) || /[?&]touch=1/.test(location.search);
       this.touchMode = !!coarse;
       document.body.classList.toggle('touch-on', this.touchMode);
+      this.updateRotateUi();
       this.fitTitle();
     }
 
@@ -389,6 +486,7 @@
       if (g.fighters.length && this.el.roundTag) {
         this.el.roundTag.textContent = g.round >= 3 ? I18N.t('finalRound') : (I18N.t('round') + ' ' + g.round);
       }
+      this.updateRotateUi();
       this.fitTitle();
     }
 

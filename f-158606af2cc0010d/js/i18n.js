@@ -24,6 +24,8 @@
       rematch: '재대결', changeChar: '캐릭터 선택',
       light: '약', heavy: '강', guard: '가드', special: '필살',
       max: 'MAX', rotateHint: '가로로 돌리면 더 쾌적해요', close: '닫기',
+      rotateToLand: '가로 보기', rotateToPort: '세로', rotateForced: '가로 보기 모드',
+      rotAriaLand: '강제 가로 보기로 회전', rotAriaPort: '세로 화면으로 되돌리기',
       loading: '불러오는 중', hit: 'HIT',
       rounds: 'R', super: '필살 게이지'
     },
@@ -49,6 +51,8 @@
       rematch: 'REMATCH', changeChar: 'CHARACTER SELECT',
       light: 'L', heavy: 'H', guard: 'G', special: 'SP',
       max: 'MAX', rotateHint: 'Rotate to landscape for a better view', close: 'CLOSE',
+      rotateToLand: 'Landscape', rotateToPort: 'Portrait', rotateForced: 'LANDSCAPE VIEW',
+      rotAriaLand: 'Force landscape view', rotAriaPort: 'Back to portrait view',
       loading: 'LOADING', hit: 'HIT',
       rounds: 'R', super: 'SUPER'
     }

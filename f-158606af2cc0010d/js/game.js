@@ -49,15 +49,17 @@
     /* ------------------------------------------------------------ layout */
     resize(W, H) {
       // W,H = visible (visual) viewport in CSS px, supplied by UI.applyViewportMetrics().
-      // Falls back to visualViewport / innerWidth when called without args.
+      // In forced-landscape mode these are the EFFECTIVE (swapped) dims of the rotated stage, so an
+      // explicit W,H is trusted as-is; only the no-arg fallback is clamped to innerWidth/innerHeight.
       const vv = window.visualViewport;
       let w = W, h = H;
       if (!(w > 0 && h > 0)) {
         w = (vv && vv.width > 0) ? vv.width : window.innerWidth;
         h = (vv && vv.height > 0) ? vv.height : window.innerHeight;
+        const iw = window.innerWidth || w, ih = window.innerHeight || h;
+        w = Math.max(1, Math.min(w, iw)); h = Math.max(1, Math.min(h, ih));
       }
-      const iw = window.innerWidth || w, ih = window.innerHeight || h;
-      w = Math.max(1, Math.min(w, iw)); h = Math.max(1, Math.min(h, ih));
+      w = Math.max(1, w); h = Math.max(1, h);
       const isMobile = Math.min(w, h) < 700 || (navigator.maxTouchPoints || 0) > 1;
       const dprCap = isMobile ? 1.5 : 2;
       const useDpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, dprCap));

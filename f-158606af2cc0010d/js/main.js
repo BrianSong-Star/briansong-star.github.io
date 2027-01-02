@@ -26,7 +26,7 @@
           p1: snapF(game.fighters[0]), p2: snapF(game.fighters[1]),
           projectiles: game.projectiles.length, fx: game.fx.length, hitstop: game.hitstop, slowmo: game.slowmo,
           worldW: +game.worldW.toFixed(1), floorY: game.floorY, view: game.view, cfg: Object.assign({}, game.cfg), frame: game.frame,
-          matchInfo: game.matchInfo, touchMode: ui.touchMode
+          matchInfo: game.matchInfo, touchMode: ui.touchMode, rotate: ui.rotationInfo()
         };
       },
       assets() { return { images: Object.keys(game.img).length, sprites: game.sprites ? Object.keys(game.sprites).length : 0, audioBuffers: Object.keys(audio.buffers).length, audioNames: Object.keys(audio.buffers) }; }
