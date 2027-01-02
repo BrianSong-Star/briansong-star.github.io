@@ -42,13 +42,14 @@
    "w": 647,
    "h": 710,
    "anchorX": 382.33,
-   "file": "assets/sprites/kai_special.png"
+   "file": "assets/sprites/kai_special.png?v=1.1"
   },
   "ko": {
    "w": 618,
    "h": 235,
    "anchorX": 270.91,
-   "file": "assets/sprites/kai_ko.png"
+   "file": "assets/sprites/kai_ko.png?v=1.1",
+   "yOffset": 12.0
   }
  }
 }
