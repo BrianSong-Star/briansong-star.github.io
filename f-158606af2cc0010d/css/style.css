@@ -7,6 +7,14 @@
   --app-h: 100vh;
   --app-x: 0px;
   --app-y: 0px;
+  /* Effective (game-local) stage size: identical to the physical visible box normally, swapped in forced-landscape. */
+  --game-w: var(--app-w);
+  --game-h: var(--app-h);
+  /* Safe-area insets mapped to game-local edges (swapped by html.force-landscape below). */
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
   --u: calc(min(var(--app-w), var(--app-h)) / 100);
   --gold: #ffd45a;
   --gold2: #ffb02e;
@@ -17,6 +25,17 @@
 }
 @supports (height: 100dvh) {
   :root { --app-h: 100dvh; }
+}
+/* Forced landscape (90°): the stage is rotated clockwise about its center, so in stage-local
+   coordinates the physical top edge is the local LEFT, physical right → local TOP,
+   physical bottom → local RIGHT, physical left → local BOTTOM. */
+html.force-landscape {
+  --game-w: var(--app-h);
+  --game-h: var(--app-w);
+  --sat: env(safe-area-inset-right, 0px);
+  --sar: env(safe-area-inset-bottom, 0px);
+  --sab: env(safe-area-inset-left, 0px);
+  --sal: env(safe-area-inset-top, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
 html, body {
@@ -30,8 +49,22 @@ html, body {
 }
 button { font-family: inherit; }
 #app {
-  position: absolute; left: var(--app-x); top: var(--app-y); width: var(--app-w); height: var(--app-h);
+  position: absolute; left: var(--app-x); top: var(--app-y); width: var(--game-w); height: var(--game-h);
   overflow: hidden; contain: layout style;
+}
+/* Forced landscape: rotate the whole stage 90° clockwise and center it on the visible box.
+   Stage-local axes stay landscape (--game-w × --game-h) so every existing landscape rule applies. */
+html.force-landscape #app {
+  position: fixed;
+  left: calc(var(--app-x) + var(--app-w) / 2);
+  top: calc(var(--app-y) + var(--app-h) / 2);
+  width: var(--game-w); height: var(--game-h);
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  -webkit-transform: translate(-50%, -50%) rotate(90deg);
+  -webkit-transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 canvas#game { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .hidden { display: none !important; }
@@ -39,7 +72,7 @@ canvas#game { position: absolute; left: 0; top: 0; display: block; touch-action:
 /* ================= HUD ================= */
 .hud {
   position: absolute; left: 0; right: 0; top: 0; z-index: 15;
-  padding: calc(env(safe-area-inset-top, 0px) + 5px) calc(env(safe-area-inset-right, 0px) + 10px) 0 calc(env(safe-area-inset-left, 0px) + 10px);
+  padding: calc(var(--sat) + 5px) calc(var(--sar) + 10px) 0 calc(var(--sal) + 10px);
   display: flex; align-items: flex-start; gap: 6px; pointer-events: none;
   opacity: 0; transition: opacity .25s;
 }
@@ -122,7 +155,7 @@ body.in-match .hud { opacity: 1; }
 .touch { position: absolute; inset: 0; pointer-events: none; z-index: 20; display: none; }
 body.in-match.touch-on .touch { display: block; }
 .dpad {
-  position: absolute; left: calc(env(safe-area-inset-left, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  position: absolute; left: calc(var(--sal) + 10px); bottom: calc(var(--sab) + 10px);
   --dp: clamp(132px, calc(var(--u) * 32), 156px);
   width: var(--dp); height: var(--dp); pointer-events: auto; touch-action: none;
 }
@@ -142,7 +175,7 @@ body.in-match.touch-on .touch { display: block; }
 .dp-arrow.a-right { left: 89%; top: 50%; transform: translate(-50%, -50%); }
 
 .actions {
-  position: absolute; right: calc(env(safe-area-inset-right, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  position: absolute; right: calc(var(--sar) + 8px); bottom: calc(var(--sab) + 8px);
   --ab: clamp(54px, calc(var(--u) * 14.5), 72px);
   --asc: calc(var(--ab) * 3.04);
   width: var(--asc); height: var(--asc); pointer-events: auto; touch-action: none;
@@ -169,7 +202,7 @@ body.in-match.touch-on .touch { display: block; }
 
 /* ================= Rotate hint ================= */
 .rotate-hint {
-  position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); transform: translateX(-50%);
+  position: absolute; left: 50%; top: calc(var(--sat) + 6px); transform: translateX(-50%);
   z-index: 60; display: flex; align-items: center; gap: 7px; white-space: nowrap;
   padding: 5px 6px 5px 12px; border-radius: 22px;
   background: rgba(12,16,34,.94); border: 1px solid rgba(255,210,90,.65); color: #ffe9ad;
@@ -183,7 +216,7 @@ body.in-match.touch-on .touch { display: block; }
 #title { background: linear-gradient(90deg, rgba(4,6,14,.95) 0%, rgba(4,6,14,.8) 36%, rgba(4,6,14,.46) 68%, rgba(4,6,14,.6) 100%); }
 .title-inner {
   display: flex; flex-direction: column; width: 100%; height: 100%;
-  padding: calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 14px) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(env(safe-area-inset-left, 0px) + 16px);
+  padding: calc(var(--sat) + 6px) calc(var(--sar) + 14px) calc(var(--sab) + 6px) calc(var(--sal) + 16px);
   transform-origin: 50% 50%;
 }
 .title-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
@@ -250,7 +283,7 @@ body.touch-on.mode-2p .hint-touch { display: block; }
 
 /* ================= Result overlay ================= */
 .overlay { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,4,10,.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-.result-card { text-align: center; padding: 18px 26px 20px; border-radius: 16px; background: linear-gradient(180deg, rgba(24,18,38,.95), rgba(10,10,22,.96)); border: 1.5px solid rgba(255,207,77,.6); box-shadow: 0 10px 40px rgba(0,0,0,.7), 0 0 30px rgba(255,120,20,.25); min-width: min(calc(var(--app-w) * 0.78), 380px); animation: cardIn .28s cubic-bezier(.2,.9,.3,1.2); }
+.result-card { text-align: center; padding: 18px 26px 20px; border-radius: 16px; background: linear-gradient(180deg, rgba(24,18,38,.95), rgba(10,10,22,.96)); border: 1.5px solid rgba(255,207,77,.6); box-shadow: 0 10px 40px rgba(0,0,0,.7), 0 0 30px rgba(255,120,20,.25); min-width: min(calc(var(--game-w) * 0.78), 380px); animation: cardIn .28s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes cardIn { from { opacity: 0; transform: scale(.82) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 .res-banner { font-family: "Arial Black", Impact, "Apple SD Gothic Neo", sans-serif; font-style: italic; font-weight: 900; font-size: clamp(30px, calc(var(--u) * 11), 64px); letter-spacing: 1px; line-height: 1.05; color: #ffe27a; text-shadow: 0 0 22px #ff8a00, 3px 3px 0 #5a1500; }
 .res-banner.lose { color: #b8c4e0; text-shadow: 0 0 18px #3058a0, 3px 3px 0 #101a3a; }
@@ -265,48 +298,81 @@ body.touch-on.mode-2p .hint-touch { display: block; }
 .loading { position: absolute; inset: 0; z-index: 70; background: #05060c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: opacity .35s; }
 .loading.done { opacity: 0; pointer-events: none; }
 .load-title { font-family: "Arial Black", Impact, sans-serif; font-style: italic; font-weight: 900; font-size: clamp(30px, calc(var(--u) * 10), 64px); color: #fff; text-shadow: 0 0 20px rgba(255,110,20,.9), 3px 3px 0 #b3280a; letter-spacing: 1px; }
-.load-bar { width: min(calc(var(--app-w) * 0.52), 260px); height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.load-bar { width: min(calc(var(--game-w) * 0.52), 260px); height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
 .load-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ff5a1f, #ffe45c); transition: width .15s; }
 .load-text { font-size: 12px; color: rgba(255,255,255,.7); letter-spacing: 2px; font-weight: 700; }
 
-/* ================= Portrait layout ================= */
-@media (orientation: portrait) {
-  .rotate-hint { top: auto; bottom: 20%; }
-  #title { background: linear-gradient(180deg, rgba(4,6,14,.9) 0%, rgba(4,6,14,.72) 40%, rgba(4,6,14,.9) 100%); }
-  .title-inner { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .title-main { flex-direction: column; gap: 10px; padding: 8px 0 6px; justify-content: flex-start; }
-  .fcard { width: clamp(118px, calc(var(--app-w) * 0.31), 170px); height: clamp(150px, calc(var(--app-h) * 0.21), 230px); }
-  .setup { width: min(calc(var(--app-w) * 0.92), 380px); }
-  .vs { font-size: clamp(18px, calc(var(--app-h) * 0.054), 34px); }
-  .title-foot { font-size: 10px; padding-bottom: 2px; }
+/* ================= Forced landscape / rotate toggle controls ================= */
+html:not(.phys-portrait) .phys-portrait-only { display: none !important; }
+body.in-match .rotate-hint { display: none !important; }
+html.force-landscape #rotateClose { display: none !important; }
+.rot-ico { flex: none; transition: transform .15s; }
+.to-port .rot-ico { transform: scaleX(-1); }
+.rh-btn {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; line-height: 1.2;
+  background: linear-gradient(180deg, #ffe27a, #ff9d2e); color: #231200; border: none; border-radius: 14px;
+  padding: 4px 10px; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit;
 }
-@media (orientation: landscape) and (max-height: 430px) {
-  .title-inner { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
-  .logo-sub { letter-spacing: 1.5px; }
+.rh-btn.to-port { background: rgba(255,255,255,.12); color: #ffe9ad; box-shadow: inset 0 0 0 1px rgba(255,210,90,.75); }
+.chip.rot-chip { padding: 4px 8px; min-width: 36px; }
+.chip.rot-chip.to-port { color: #2a1300; background: linear-gradient(180deg, #ffe27a, #ff9d2e); border-color: #fff3c4; }
+.hud-center { position: relative; }
+.rot-hud-btn {
+  position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%);
+  width: 34px; height: 34px; padding: 0; border-radius: 50%; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+  background: rgba(8,12,26,.62); border: 1.5px solid rgba(255,255,255,.5); color: #ffe9ad;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5);
 }
+.rot-hud-btn.to-port { border-color: var(--gold); color: #231200; background: rgba(255,210,90,.92); }
+.rot-overlay-btn {
+  position: absolute; top: calc(var(--sat) + 10px); right: calc(var(--sar) + 12px); z-index: 3;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; font-family: inherit;
+  background: rgba(10,14,28,.72); border: 1.5px solid rgba(255,207,77,.6); color: #ffe9ad;
+  border-radius: 16px; padding: 6px 12px; font-size: 12px; font-weight: 800;
+}
+.rot-overlay-btn.to-port { border-color: #fff3c4; }
+
+/* ================= Portrait layout (effective orientation, JS class) ================= */
+html.orient-portrait .rotate-hint { top: auto; bottom: 20%; }
+html.orient-portrait #title { background: linear-gradient(180deg, rgba(4,6,14,.9) 0%, rgba(4,6,14,.72) 40%, rgba(4,6,14,.9) 100%); }
+html.orient-portrait .title-inner { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+html.orient-portrait .title-main { flex-direction: column; gap: 10px; padding: 8px 0 6px; justify-content: flex-start; }
+html.orient-portrait .fcard { width: clamp(118px, calc(var(--app-w) * 0.31), 170px); height: clamp(150px, calc(var(--app-h) * 0.21), 230px); }
+html.orient-portrait .setup { width: min(calc(var(--app-w) * 0.92), 380px); }
+html.orient-portrait .vs { font-size: clamp(18px, calc(var(--app-h) * 0.054), 34px); }
+html.orient-portrait .title-foot { font-size: 10px; padding-bottom: 2px; }
+html.orient-portrait .head-tools { gap: 5px; }
+html.orient-portrait .chip { padding: 5px 10px; font-size: 11px; }
+html.orient-portrait .chip.icon { min-width: 36px; min-height: 32px; padding: 4px 7px; }
+html.orient-landscape.h-430 .title-inner { padding-top: calc(var(--sat) + 6px); padding-bottom: calc(var(--sab) + 6px); }
+html.orient-landscape.h-430 .logo-sub { letter-spacing: 1.5px; }
 /* Short iPhone Chrome/Safari landscape (visible box ~640×280 – 760×340): tighter rhythm so every
-   control keeps a comfortable margin inside the visible box, even behind iOS toolbars. */
-@media (orientation: landscape) and (max-height: 345px) {
-  .title-inner { padding-left: calc(env(safe-area-inset-left, 0px) + 14px); padding-right: calc(env(safe-area-inset-right, 0px) + 12px); }
-  .logo-main { font-size: clamp(22px, calc(var(--u) * 8.6), 56px); }
-  .logo-sub { font-size: clamp(8px, calc(var(--u) * 2.1), 14px); margin-top: 1px; }
-  .chip { padding: 5px 10px; font-size: 11px; }
-  .chip.icon { min-height: 30px; padding: 3px 8px; }
-  .title-main { gap: clamp(8px, calc(var(--u) * 6), 30px); padding: 2px 0; }
-  .fighters { gap: clamp(4px, calc(var(--u) * 3.4), 12px); }
-  .fcard { width: clamp(88px, calc(var(--u) * 21), 190px); height: clamp(112px, calc(var(--u) * 45), 236px); border-radius: 12px; }
-  .fcard .fname { font-size: clamp(13px, calc(var(--u) * 4.4), 26px); }
-  .fcard-info { padding: 4px 7px 5px; }
-  .ftag { font-size: clamp(7px, calc(var(--u) * 2), 12px); }
-  .st { font-size: clamp(6px, calc(var(--u) * 1.7), 10px); }
-  .pickbadge { font-size: clamp(7px, calc(var(--u) * 1.9), 11px); padding: 2px 6px; }
-  .vs { font-size: clamp(16px, calc(var(--u) * 5.8), 40px); }
-  .setup { gap: clamp(3px, calc(var(--u) * 1.2), 10px); padding: clamp(4px, calc(var(--u) * 1.5), 14px) clamp(6px, calc(var(--u) * 2), 16px); border-radius: 12px; }
-  .opt-row { min-height: clamp(24px, calc(var(--u) * 6.4), 38px); }
-  .opt-label { width: 44px; font-size: clamp(8px, calc(var(--u) * 2.3), 12px); letter-spacing: .5px; }
-  .seg button { padding: clamp(3px, calc(var(--u) * 1.15), 8px) 4px; font-size: clamp(9px, calc(var(--u) * 2.7), 14px); }
-  .start-btn { height: clamp(42px, calc(var(--u) * 11), 64px); }
-  .start-btn .start-main { font-size: clamp(15px, calc(var(--u) * 5), 30px); }
-  .start-btn .start-sub { font-size: clamp(8px, calc(var(--u) * 2.1), 13px); }
-  .title-foot { font-size: clamp(7px, calc(var(--u) * 1.9), 11px); line-height: 1.15; min-height: 10px; }
-}
+   control keeps a comfortable margin inside the visible box, even behind iOS toolbars.
+   Also applies to the rotated stage when the effective height (physical width) is <= 345px. */
+html.orient-landscape.h-345 .title-inner { padding-left: calc(var(--sal) + 14px); padding-right: calc(var(--sar) + 12px); }
+html.orient-landscape.h-345 .logo-main { font-size: clamp(22px, calc(var(--u) * 8.6), 56px); }
+html.orient-landscape.h-345 .logo-sub { font-size: clamp(8px, calc(var(--u) * 2.1), 14px); margin-top: 1px; }
+html.orient-landscape.h-345 .chip { padding: 5px 10px; font-size: 11px; }
+html.orient-landscape.h-345 .chip.icon { min-height: 30px; padding: 3px 8px; }
+html.orient-landscape.h-345 .title-main { gap: clamp(8px, calc(var(--u) * 6), 30px); padding: 2px 0; }
+html.orient-landscape.h-345 .fighters { gap: clamp(4px, calc(var(--u) * 3.4), 12px); }
+html.orient-landscape.h-345 .fcard { width: clamp(88px, calc(var(--u) * 21), 190px); height: clamp(112px, calc(var(--u) * 45), 236px); border-radius: 12px; }
+html.orient-landscape.h-345 .fcard .fname { font-size: clamp(13px, calc(var(--u) * 4.4), 26px); }
+html.orient-landscape.h-345 .fcard-info { padding: 4px 7px 5px; }
+html.orient-landscape.h-345 .ftag { font-size: clamp(7px, calc(var(--u) * 2), 12px); }
+html.orient-landscape.h-345 .st { font-size: clamp(6px, calc(var(--u) * 1.7), 10px); }
+html.orient-landscape.h-345 .pickbadge { font-size: clamp(7px, calc(var(--u) * 1.9), 11px); padding: 2px 6px; }
+html.orient-landscape.h-345 .vs { font-size: clamp(16px, calc(var(--u) * 5.8), 40px); }
+html.orient-landscape.h-345 .setup { gap: clamp(3px, calc(var(--u) * 1.2), 10px); padding: clamp(4px, calc(var(--u) * 1.5), 14px) clamp(6px, calc(var(--u) * 2), 16px); border-radius: 12px; }
+html.orient-landscape.h-345 .opt-row { min-height: clamp(24px, calc(var(--u) * 6.4), 38px); }
+html.orient-landscape.h-345 .opt-label { width: 44px; font-size: clamp(8px, calc(var(--u) * 2.3), 12px); letter-spacing: .5px; }
+html.orient-landscape.h-345 .seg button { padding: clamp(3px, calc(var(--u) * 1.15), 8px) 4px; font-size: clamp(9px, calc(var(--u) * 2.7), 14px); }
+html.orient-landscape.h-345 .start-btn { height: clamp(42px, calc(var(--u) * 11), 64px); }
+html.orient-landscape.h-345 .start-btn .start-main { font-size: clamp(15px, calc(var(--u) * 5), 30px); }
+html.orient-landscape.h-345 .start-btn .start-sub { font-size: clamp(8px, calc(var(--u) * 2.1), 13px); }
+html.orient-landscape.h-345 .title-foot { font-size: clamp(7px, calc(var(--u) * 1.9), 11px); line-height: 1.15; min-height: 10px; }
+/* very narrow effective width: the pill keeps the toggle button, drops its text so it never touches the header tools */
+html.orient-landscape.w-narrow .rotate-hint .rh-text { display: none; }
+html.orient-landscape.w-narrow .rotate-hint { gap: 5px; padding: 4px 5px 4px 9px; }
