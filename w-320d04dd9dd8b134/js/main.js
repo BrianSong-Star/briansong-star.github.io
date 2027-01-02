@@ -30,13 +30,14 @@
 
     const ui = new WM.UI(game, audio, adapter);
     ui.data = WM.data;
+    if (WM.Monetization && WM.Monetization.init) WM.Monetization.init({ ui: ui, audio: audio });
     if (WM.NetPlay && WM.NetPlay.init) WM.NetPlay.init({ ui: ui, game: game, audio: audio, adapter: adapter });
     game.refreshMenu();
 
     // debug / QA surface (available immediately; `ready` flips when assets are in)
     const snapF = f => ({ key: f.key, x: +f.x.toFixed(1), y: +f.y.toFixed(1), hp: f.hp, maxHp: f.maxHp, stamina: +f.stamina.toFixed(1), super: +f.super.toFixed(1), state: f.state, atk: f.atk, atkFrame: f.atkFrame, facing: f.facing, combo: f.comboCount, guarding: !!f.guarding, grounded: f.isGrounded(), partDamage: Object.assign({}, f.partDamage), wins: f.wins });
     window.__WMA = {
-      game, ui, audio, adapter, I18N, Store: WM.Store, data: WM.data, netplay: WM.NetPlay,
+      game, ui, audio, adapter, I18N, Store: WM.Store, data: WM.data, netplay: WM.NetPlay, monetization: WM.Monetization,
       get ready() { return game.ready && document.getElementById('loading').classList.contains('done'); },
       state() {
         return {

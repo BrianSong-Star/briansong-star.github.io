@@ -697,6 +697,18 @@
           ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(f.x, feetY - 108, 105 * pulse, 140 * pulse, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
+        // v1.5 cosmetic aura (shop item) — render-only glow, zero combat stat change
+        const vz = window.WM.Monetization;
+        const aura = (vz && vz.auraForFighter) ? vz.auraForFighter(f, this) : null;
+        if (aura) {
+          const aFeet = this.floorY - f.y;
+          const aPulse = 0.86 + 0.14 * Math.sin(this.t * 5 + f.index * 2.2);
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const ag = ctx.createRadialGradient(f.x, aFeet - 108, 6, f.x, aFeet - 108, 128 * aPulse);
+          ag.addColorStop(0, this.hexA(aura.color2, 0.26)); ag.addColorStop(0.5, this.hexA(aura.color, 0.16)); ag.addColorStop(1, this.hexA(aura.color, 0));
+          ctx.fillStyle = ag; ctx.beginPath(); ctx.ellipse(f.x, aFeet - 108, 104 * aPulse, 146 * aPulse, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
         f.draw(ctx, this);
       }
     }

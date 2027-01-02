@@ -89,7 +89,8 @@
         'p1Hp', 'p1Trail', 'p1Super', 'p1Stamina', 'p1Combo', 'p1Pips', 'p1Portrait', 'p1Name', 'p1Tag', 'p1Zones',
         'p2Hp', 'p2Trail', 'p2Super', 'p2Stamina', 'p2Combo', 'p2Pips', 'p2Portrait', 'p2Name', 'p2Tag', 'p2Zones',
         'dpad', 'actions', 'trainPanel', 'trainData', 'dummyGuardChk', 'footKeys',
-        'story', 'vnBg', 'vnPortrait', 'vnImg', 'vnChapter', 'vnChapterTitle', 'vnExit', 'vnChoices', 'vnSpeaker', 'vnText', 'vnHint'];
+        'story', 'vnBg', 'vnPortrait', 'vnImg', 'vnChapter', 'vnChapterTitle', 'vnExit', 'vnChoices', 'vnSpeaker', 'vnText', 'vnHint',
+        'shopBtn', 'hubCoins', 'adBanner', 'hubFootNote', 'resAdSlot', 'rewardContinueBtn', 'shop'];
       this.el = {};
       for (const id of ids) this.el[id] = this.$(id);
       this.el.tabs = Array.from(document.querySelectorAll('#tabs .tab'));
@@ -119,7 +120,15 @@
       this.el.nextBoutBtn.addEventListener('click', () => { this.el.result.classList.add('hidden'); this.audio.unlock(); this.arcadeNext(); });
       this.el.continueBtn.addEventListener('click', () => { this.el.result.classList.add('hidden'); this.audio.unlock(); this.storyAfterBattle(); });
       this.el.toHubBtn.addEventListener('click', () => { this.el.result.classList.add('hidden'); this.leaveCombat(true); });
+      // v1.5 shop entry + rewarded continue slot (sandbox ad)
+      if (this.el.shopBtn) this.el.shopBtn.addEventListener('click', () => { this.audio.sfx('sfx-ui'); if (WM.Monetization) WM.Monetization.openShop(); });
+      if (this.el.rewardContinueBtn) this.el.rewardContinueBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        if (!WM.Monetization) return;
+        WM.Monetization.requestRewarded('continue').then((r) => { if (r && r.ok) this.continueAfterAd(); });
+      });
     }
+    continueAfterAd() { this.el.result.classList.add('hidden'); this.audio.unlock(); this.rematch(); }
 
     setTab(tab) {
       this.tab = tab;
@@ -137,7 +146,21 @@
       else if (this.tab === 'creator') this.renderCreator();
       else if (this.tab === 'relations') this.renderRelations();
       this.updateWallet();
+      if (WM.Monetization) { this._lockSig = this.lockSignature(); WM.Monetization.refreshUi(); }
       I18N.apply(this.el.hubBody);
+    }
+    /* ---------------- v1.5 monetization glue ---------------- */
+    lockSignature() {
+      const M = WM.Monetization; if (!M) return '';
+      return ['doyun', 'ren', 'arun', 'rafael', 'mikhail'].map(k => M.charState(k) + ':' + M.trialLeft(k)).join('|') + '|' + (M.state.testUnlockAll ? '1' : '0');
+    }
+    refreshMonetizationUi() {
+      const M = WM.Monetization; if (!M) return;
+      const hc = this.$('hubCoins'); if (hc) hc.textContent = '🪙' + M.coins();
+      if (this.el.hub && !this.el.hub.classList.contains('hidden') && this.tab === 'fight' && this.game.ready) {
+        const sig = this.lockSignature();
+        if (this._lockSig !== sig) { this._lockSig = sig; this.renderFight(); }
+      }
     }
 
     panel(name) { return this.el.hubBody.querySelector('.panel[data-panel="' + name + '"]'); }
@@ -148,18 +171,35 @@
     renderFight() {
       const f = this.fight; const t = this.t;
       const cmb = this.game.combatants;
+      const M = WM.Monetization;
       const allKeys = Object.keys(cmb);
       const keys = allKeys.filter(k => cmb[k].status === 'PLAYABLE' || cmb[k].status === 'CUSTOM');
       const lockedKeys = allKeys.filter(k => cmb[k].status === 'DATA_READY');
+      // v1.5: a locked fighter can never stay selected (fall back to an unlocked roster pick)
+      if (M) {
+        if (!M.isSelectable(f.p1)) f.p1 = M.firstSelectable(keys);
+        if (!M.isSelectable(f.p2)) f.p2 = M.firstSelectable(keys, f.p1);
+      }
       const card = (key, sel, badge) => {
         const c = cmb[key];
         const stat = c.status;
         const sty = window.WM.STYLES && window.WM.STYLES[key];
         const tip = sty && sty.label ? this.pick(sty.label) : '';
         const artShort = this.pick(c.primaryArt).replace(/\s*\(.*?\)\s*/g, ' ').trim();
-        return `<button class="fcard${sel ? ' sel' : ''}" data-fkey="${this.esc(key)}" type="button"${tip ? ` title="${this.esc(tip)}"` : ''}>
+        const cstate = (M && M.CHARS[key]) ? M.charState(key) : 'free';
+        const lockedNow = cstate === 'locked'; const trialNow = cstate === 'trial';
+        let lockUi = '';
+        if (lockedNow) {
+          const cdef = M.CHARS[key];
+          const tag = (key === 'arun') ? t('shop.lockArun', { n: cdef.coins }) : t('shop.lockPrice', { price: M.priceLabel(cdef.sku) });
+          lockUi = `<span class="lockmark" aria-hidden="true">🔒</span><span class="locktag">${this.esc(tag)}</span>`;
+        } else if (trialNow) {
+          lockUi = `<span class="trialmark">${this.esc(t('shop.trialTag'))}</span>`;
+        }
+        return `<button class="fcard${sel ? ' sel' : ''}${lockedNow ? ' lockcard' : ''}${trialNow ? ' trialcard' : ''}" data-fkey="${this.esc(key)}" type="button"${tip ? ` title="${this.esc(tip)}"` : ''}${lockedNow ? ' data-locked="1"' : ''}>
           <img src="${c.portrait}" alt="">
           <span class="shade"></span>
+          ${lockUi}
           ${sel ? `<span class="badge">${badge}</span>` : ''}
           <span class="status${stat === 'PLAYABLE' ? ' play' : ''}">${stat === 'CUSTOM' ? t('combat.customTag') : stat}</span>
           <span class="info"><span class="nm">${this.esc(this.pick(c.names))}</span>
@@ -217,14 +257,16 @@
         </div>`;
       this.updateFightNote();
       p.querySelectorAll('#p1Cards .fcard').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.locked) { this.audio.sfx('sfx-ui'); if (WM.Monetization) WM.Monetization.openShop(b.dataset.fkey); return; }
         this.fight.p1 = b.dataset.fkey;
         if (this.fight.p2 === this.fight.p1) {
-          const pool = keys.filter(k => k !== this.fight.p1);
+          const pool = keys.filter(k => k !== this.fight.p1 && (!WM.Monetization || WM.Monetization.isSelectable(k)));
           this.fight.p2 = pool.length ? pool[0] : this.fight.p1;
         }
         this.audio.sfx('sfx-ui'); this.renderFight();
       }));
       p.querySelectorAll('#p2Cards .fcard').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.locked) { this.audio.sfx('sfx-ui'); if (WM.Monetization) WM.Monetization.openShop(b.dataset.fkey); return; }
         this.fight.p2 = b.dataset.fkey; this.audio.sfx('sfx-ui'); this.renderFight();
       }));
       p.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => {
@@ -274,6 +316,8 @@
     }
 
     beginCombat(cfg) {
+      // v1.5: a 1-match rewarded trial is spent when the match begins (never online — opponent picks are not my trials)
+      this._trialUsed = (WM.Monetization && cfg.mode !== 'online') ? WM.Monetization.consumeTrialForMatch(cfg.p1, cfg.p2) : [];
       clearTimeout(this._resT);
       this.el.result.classList.add('hidden');
       this.el.hub.classList.add('hidden');
@@ -291,6 +335,12 @@
     }
 
     rematch() {
+      // v1.5: after a 1-match trial is spent the fighter locks again — no free repeat via rematch
+      const rcfg = this.game.cfg;
+      if (WM.Monetization && rcfg.mode !== 'online') {
+        const bad = [rcfg.p1, rcfg.p2].find(k => !WM.Monetization.isSelectable(k));
+        if (bad) { this.toast(this.t('shop.trialEnd')); this.leaveCombat(true); WM.Monetization.openShop(bad); return; }
+      }
       if (this.game.cfg.mode === 'story' && this.storyBattle) {
         this.game.startMatch();
         return;
@@ -1260,6 +1310,20 @@
       } else if (mode === 'online') {
         note = t('online.matchOver');
       }
+      // v1.5: play-coin reward + trial-end notice (coins only unlock content — never stats: non-P2W)
+      if (WM.Monetization && mode !== 'training') {
+        const twoPLocal = mode === 'free' && g.cfg.sub === '2p';
+        const arcFinal = mode === 'arcade' && win && this.arcade && this.arcade.idx >= this.arcade.bouts.length - 1;
+        const cr = WM.Monetization.rewardMatch(mode, win, { twoP: twoPLocal, final: arcFinal });
+        if (cr && cr.coins > 0) note += (note ? '\n' : '') + '🪙 +' + cr.coins;
+        if (this._trialUsed && this._trialUsed.length && mode !== 'online') {
+          const names = this._trialUsed.map(k => {
+            const f = g.fighters.find(x => x.key === k);
+            return f ? this.pick(f.combatant.names) : k;
+          }).join(', ');
+          note += (note ? '\n' : '') + t('shop.trialEnd') + (names ? ' (' + names + ')' : '');
+        }
+      }
       this._resNote = note;
       clearTimeout(this._resT);
       this._resT = setTimeout(() => this.renderResult(), 1150);
@@ -1297,7 +1361,13 @@
       } else if (mode === 'free') {
         this.el.rematchBtn.classList.remove('hidden');
       }
+      // v1.5 rewarded continue slot: only after a defeat in 1P free/arcade (never during combat, never online / 2P)
+      if (this.el.rewardContinueBtn) {
+        const canCont = !win && !twoP && (mode === 'free' || mode === 'arcade') && !!WM.Monetization;
+        this.el.rewardContinueBtn.classList.toggle('hidden', !canCont);
+      }
       this.el.result.classList.remove('hidden');
+      if (WM.Monetization) WM.Monetization.refreshUi();
       this.audio.sfx(win ? 'sfx-train' : 'sfx-ui');
     }
 
@@ -1391,6 +1461,7 @@
       }
       this.updateMuteUi();
       this.updateWallet();
+      if (WM.Monetization) WM.Monetization.refreshUi();
       // re-render dynamic views
       if (!this.el.hub.classList.contains('hidden')) this.renderTab();
       if (this.story && !this.el.story.classList.contains('hidden')) this.renderVN();

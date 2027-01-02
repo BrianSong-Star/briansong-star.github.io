@@ -565,6 +565,7 @@
       }
       if (this.el.dcBtn) this.el.dcBtn.addEventListener('click', () => this.dcToLobby());
       window.addEventListener('wm:lang', () => { if (!I18Nh(this.el.lobby)) this.render(); });
+      window.addEventListener('wm:monetization', () => { if (!I18Nh(this.el.lobby)) this.render(); });
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Escape' && this.el.lobby && !this.el.lobby.classList.contains('hidden')) { e.preventDefault(); e.stopPropagation(); this.closeLobby(); }
       }, true);
@@ -704,6 +705,11 @@
       if (act === 'pick') {
         if (!s || !s.connected) return;
         const c = btn.dataset.char;
+        if (WM.Monetization && WM.Monetization.CHARS[c] && !WM.Monetization.isSelectable(c)) {
+          this.audio && this.audio.sfx('sfx-ui');
+          WM.Monetization.openShop(c);
+          return;
+        }
         if (s.myChar === c) return;
         s.myChar = c; s.myReady = false;
         s.send({ t: 'sel', c: s.myChar, r: false });
@@ -859,8 +865,10 @@
         const c = cmb[k];
         const nm = esc(this.pick(c.names));
         const art = esc(this.pick(c.primaryArt).replace(/\s*\(.*?\)\s*/g, ' ').trim());
-        return `<button class="fcard net-fcard${s.myChar === k ? ' sel' : ''}" data-act="pick" data-char="${esc(k)}" type="button">
-          <img src="${esc(c.portrait)}" alt=""><span class="shade"></span>
+        const locked = !!(WM.Monetization && WM.Monetization.CHARS[k] && !WM.Monetization.isSelectable(k));
+        const lock = locked ? `<span class="lockmark" aria-hidden="true">🔒</span>` : '';
+        return `<button class="fcard net-fcard${s.myChar === k ? ' sel' : ''}${locked ? ' lockcard' : ''}" data-act="pick" data-char="${esc(k)}" type="button"${locked ? ' data-locked="1"' : ''}>
+          <img src="${esc(c.portrait)}" alt=""><span class="shade"></span>${lock}
           <span class="info"><span class="nm">${nm}</span><span class="sub">${art}</span></span>
         </button>`;
       }).join('');
