@@ -11,7 +11,7 @@
 <meta name="description" content="WORLD MARTIAL ARTS : LEGACY — 세계 무술 계승 격투 RPG v0.1">
 <title>WORLD MARTIAL ARTS : LEGACY</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=0.1">
+<link rel="stylesheet" href="css/style.css?v=1.1">
 </head>
 <body>
 <div id="app">
@@ -175,10 +175,13 @@
     </div>
   </div>
 
-  <!-- ===================== Rotate hint (portrait) ===================== -->
-  <div id="rotateHint" class="rotate-hint hidden">
-    <span class="rh-icon">⟳</span><span class="rh-text" data-i18n="common.rotateHint">가로로 돌리면 더 넓게 보여요</span>
-    <button id="rotateClose" class="rh-close" type="button" data-i18n="common.close">닫기</button>
+  <!-- ===================== Rotate hint (portrait guide) ===================== -->
+  <div id="rotateHint" class="rotate-hint hidden" role="dialog" aria-label="rotate">
+    <div class="rh-card">
+      <div class="rh-icon" aria-hidden="true">⟳</div>
+      <div class="rh-text" data-i18n="common.rotateHint">가로로 돌려 주세요! (아이폰 제어센터의 화면 방향 잠금도 확인)</div>
+      <button id="rotateClose" class="rh-close" type="button" data-i18n="common.rotatePlay">이대로 플레이</button>
+    </div>
   </div>
 
   <!-- ===================== Loading ===================== -->
@@ -189,15 +192,15 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=0.1"></script>
-<script src="js/assets.js?v=0.1"></script>
-<script src="js/audio.js?v=0.1"></script>
-<script src="js/input-adapter.js?v=0.1"></script>
-<script src="js/fighter.js?v=0.1"></script>
-<script src="js/ai.js?v=0.1"></script>
-<script src="js/game.js?v=0.1"></script>
-<script src="js/state.js?v=0.1"></script>
-<script src="js/ui.js?v=0.1"></script>
-<script src="js/main.js?v=0.1"></script>
+<script src="js/i18n.js?v=1.1"></script>
+<script src="js/assets.js?v=1.1"></script>
+<script src="js/audio.js?v=1.1"></script>
+<script src="js/input-adapter.js?v=1.1"></script>
+<script src="js/fighter.js?v=1.1"></script>
+<script src="js/ai.js?v=1.1"></script>
+<script src="js/game.js?v=1.1"></script>
+<script src="js/state.js?v=1.1"></script>
+<script src="js/ui.js?v=1.1"></script>
+<script src="js/main.js?v=1.1"></script>
 </body>
 </html>
